@@ -1,0 +1,40 @@
+# Lives in the public site repo (devaraj764/sqiril-browser-site) as .github/workflows/pages.yml; the private repo's release
+# workflow copies it there with every site push. It deploys the built site to GitHub Pages and puts the installers of the
+# latest release (pre-releases included) into downloads/, so the download page serves them from the site itself.
+# (Installers are over 100 MB, too big to commit, so they travel as release assets.)
+name: pages
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Site and installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github ./ _site/
+          touch _site/.nojekyll
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$tag" ]; then gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir _site/downloads; fi
+          ls -la _site/downloads 2>/dev/null || echo "no release yet"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
