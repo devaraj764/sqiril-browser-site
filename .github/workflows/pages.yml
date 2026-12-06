@@ -1,13 +1,11 @@
 # Builds the site and deploys it to GitHub Pages, with the installers of the latest release (pre-releases included) in
 # downloads/ so the download page serves them from the site itself. Installers are over 100 MB, too big to commit, so they
-# live as release assets. Runs on every push (site changes here, or the app repo's release pushing a new content/), when a
-# release is published, and by hand.
+# live as release assets. Runs on every push (site changes here, or the app repo's release pushing a new content/ right after
+# it publishes the release) and by hand. Not on the release event itself: Pages only accepts deploys from main, not a tag.
 name: pages
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
 permissions:
   contents: read

@@ -11,7 +11,7 @@ https://devaraj764.github.io/sqiril-browser-site/. The installers are the assets
 - **Releases:** the app repo's release workflow publishes the installers here as release `v<version>`.
 
 `.github/workflows/pages.yml` builds the site and deploys it with the latest release's installers in `downloads/`. It runs
-on every push to `main`, on every published release and by hand.
+on every push to `main` (including the app release's content push) and by hand.
 
 ## Working on it
 
