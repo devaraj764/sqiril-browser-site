@@ -1,0 +1,11 @@
+title: Sqiril Browser
+description: An AI browser that does real work on websites while you watch, and tests the web apps you build.
+remote_theme: just-the-docs/just-the-docs
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+aux_links:
+  "Source on GitHub":
+    - "https://github.com/devaraj764/sqiril-browser"
+exclude:
+  - README.md

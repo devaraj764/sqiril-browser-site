@@ -1,0 +1,444 @@
+---
+// The landing page: what Sqiril is (hero with live scenes), why it beats the alternatives (comparison and the local agent),
+// what it can do (a grid where each feature shows a small picture of it), what people ask it, then developers and download.
+// Every claim here is in the user guide (docs/user); keep them in step.
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import PlatformCard from '../components/PlatformCard.astro';
+import AppMock from '../components/AppMock.astro';
+import CopilotMock from '../components/CopilotMock.astro';
+import { PLATFORMS, VERSION } from '../data/site.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+
+const agents = ['Claude Code', 'Codex', 'Antigravity', 'OpenCode'];
+
+// The comparison. true = yes, false = no, a string = what happens instead.
+const compare: [string, string | boolean, string | boolean, string | boolean][] = [
+  ['Understands what you ask in plain words', true, false, true],
+  ['Clicks, types and fills in forms for you', 'Tells you the steps', 'You do every click', true],
+  ['Works on the sites you are signed in to', 'You copy and paste', true, true],
+  ['Attaches your files to forms and emails', false, 'You do it', 'Asks first'],
+  ['Learns how each of your sites works', false, false, true],
+  ['Asks before it sends, buys or deletes', 'Cannot act', 'Cannot act', true],
+  ['Tests the web app you are building', false, false, true],
+];
+
+const asks = [
+  { icon: 'message', title: 'Email and messages', items: ['Reply to Priya, say I signed, and attach the contract', 'Find the invoice from March and forward it to accounts', 'Summarize the unread emails from my manager'] },
+  { icon: 'briefcase', title: 'Work', items: ['Apply to this job with my résumé', 'Add today\'s invoice to the Expenses sheet', 'Fill in this expense form with my usual details'] },
+  { icon: 'pointer', title: 'Shopping and travel', items: ['Reorder the ink I bought in March, cheapest with delivery', 'Cheapest direct flight to Lisbon on the 14th?', 'Compare these three laptops on battery and weight'] },
+  { icon: 'search', title: 'Reading and research', items: ['What is this page about?', 'Compare the pricing plans on this site', 'Translate this page', 'Every morning, remind me to check the order status'] },
+];
+---
+<Site title="Sqiril Browser: the AI browser that does real work on websites" description="Ask in plain words and Sqiril's Copilot clicks, types, fills in forms and attaches files on real websites while you watch, and asks before anything that matters. It runs on the coding agent already on your computer, and it also tests the web apps you build.">
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
+    <div class="pointer-events-none absolute left-1/2 top-[-12rem] -z-10 h-[32rem] w-[60rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]"></div>
+    <div class="mx-auto max-w-6xl px-5 pb-24 pt-16 sm:pt-24">
+      <div class="mx-auto max-w-3xl text-center">
+        <a href={u('download/')} class="group inline-flex items-center gap-2 rounded-full border border-border bg-card/70 py-1 pl-1 pr-3 text-xs text-muted-foreground shadow-sm backdrop-blur transition hover:text-foreground">
+          <span class="rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground">v{VERSION}</span>
+          Public beta for Linux, macOS and Windows
+          <Icon name="arrow" class="size-3 transition group-hover:translate-x-0.5" />
+        </a>
+        <h1 class="mt-7 text-balance text-4xl font-semibold tracking-tight sm:text-6xl sm:leading-[1.05]">
+          The browser that<br class="hidden sm:block" /> <span class="text-gradient">does the work for you</span>
+        </h1>
+        <p class="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
+          Tell it what you want. It clicks, types and fills in forms on the sites you use, and <span class="font-medium text-foreground">asks before it sends, buys or deletes anything.</span>
+        </p>
+        <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href={u('download/')} data-for-os="any" class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-medium text-primary-foreground shadow-lg shadow-primary/30 transition hover:brightness-110">
+            <Icon name="download" class="size-4" /> Download
+          </a>
+          {PLATFORMS.map((p) => (
+            <a href={p.files[0].href} data-for-os={p.id} hidden class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-medium text-primary-foreground shadow-lg shadow-primary/30 transition hover:brightness-110">
+              <Icon name={p.id} class="size-4" /> Download for {p.name}
+            </a>
+          ))}
+          <a href="#why" class="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-5 font-medium shadow-sm transition hover:bg-muted">
+            Why Sqiril <Icon name="arrow" class="size-4" />
+          </a>
+        </div>
+        <ul class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <li class="flex items-center gap-2"><Icon name="plug" class="size-4 text-primary" />Runs on the AI agent you already have</li>
+          <li class="flex items-center gap-2"><Icon name="lock" class="size-4 text-primary" />Everything stays on your computer</li>
+          <li class="flex items-center gap-2"><Icon name="shield" class="size-4 text-primary" />Asks before anything that matters</li>
+        </ul>
+      </div>
+      <div class="mx-auto mt-14 max-w-5xl sm:mt-16">
+        <CopilotMock />
+      </div>
+    </div>
+  </section>
+
+  <!-- Why: the comparison -->
+  <section id="why" class="scroll-mt-16 border-y border-border/60 bg-muted/30">
+    <div class="mx-auto max-w-5xl px-5 py-20 sm:py-28">
+      <p class="text-center text-sm font-medium text-primary">Why Sqiril</p>
+      <h2 class="mx-auto mt-2 max-w-3xl text-balance text-center text-3xl font-semibold tracking-tight sm:text-5xl">A chatbot tells you the steps.<br class="hidden sm:block" /> Sqiril does them.</h2>
+      <p class="mx-auto mt-5 max-w-2xl text-center text-lg text-muted-foreground">An AI chat can explain how to book, reply or apply, then you do all the clicking. A normal browser leaves all of it to you. Sqiril understands the request and does the work in your own tabs, while you watch.</p>
+
+      <div class="mt-14 overflow-x-auto">
+        <table class="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
+          <thead>
+            <tr>
+              <th class="w-[40%] p-3"></th>
+              <th class="p-3 text-center font-medium text-muted-foreground">A chat assistant</th>
+              <th class="p-3 text-center font-medium text-muted-foreground">A normal browser</th>
+              <th class="rounded-t-2xl border-x border-t border-primary/40 bg-primary/[0.06] p-3 text-center">
+                <span class="inline-flex items-center gap-2 font-semibold"><img src={u('favicon.svg')} alt="" class="size-5 rounded-md" />Sqiril</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {compare.map(([label, chat, browser, sqiril], i) => (
+              <tr>
+                <td class="border-t border-border p-3 font-medium">{label}</td>
+                {[chat, browser].map((v) => (
+                  <td class="border-t border-border p-3 text-center text-muted-foreground">
+                    {v === true ? <Icon name="check" class="mx-auto size-5 text-emerald-500" /> : v === false ? <Icon name="x" class="mx-auto size-4 text-muted-foreground/50" /> : <span class="text-xs">{v}</span>}
+                  </td>
+                ))}
+                <td class:list={['border-x border-t border-primary/40 bg-primary/[0.06] p-3 text-center', i === compare.length - 1 && 'rounded-b-2xl border-b']}>
+                  {sqiril === true ? <Icon name="check" class="mx-auto size-5 text-primary" /> : <span class="inline-flex items-center gap-1.5 text-xs font-medium text-primary"><Icon name="check" class="size-4" />{sqiril}</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- The local agent -->
+  <section class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+    <div class="grid items-center gap-14 lg:grid-cols-2">
+      <div>
+        <p class="text-sm font-medium text-primary">No new AI to pay for</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">It runs on the coding agent already on your computer</h2>
+        <p class="mt-5 text-lg leading-relaxed text-muted-foreground">Sqiril has no model of its own, no Sqiril account and no Sqiril server. The thinking is done by Claude Code, Codex, Antigravity or OpenCode, installed on your machine and signed in the way you already use it. Sqiril is the browser and the hands.</p>
+        <ul class="mt-8 space-y-4">
+          {[
+            ['plug', 'No API key, no extra subscription', 'Pick the agent in Settings. Sqiril shows which ones are installed and signed in, and can install Claude Code or Codex for you.'],
+            ['lock', 'Nothing goes to a Sqiril server', 'The only traffic is the websites you visit and the agent you chose. Your Brain, files and history are in your profile, on your disk.'],
+            ['code', 'The same agent can test your app', 'Connect your coding agent to Sqiril and it writes tests for the web app you build, which then run with no AI at all.'],
+          ].map(([ic, t, d]) => (
+            <li class="flex gap-4"><span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={ic} class="size-5" /></span><div><div class="font-semibold">{t}</div><p class="mt-0.5 text-sm leading-relaxed text-muted-foreground">{d}</p></div></li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- the flow: you, Sqiril, your agent -->
+      <div class="relative">
+        <div class="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem] bg-gradient-to-tr from-primary/20 via-pink/10 to-transparent blur-3xl"></div>
+        <div class="space-y-3">
+          <div class="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <span class="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold">You</span>
+            <div class="rounded-2xl rounded-tl-sm bg-primary px-4 py-2 text-sm text-primary-foreground">Reply to Priya and attach the signed contract.</div>
+          </div>
+          <div class="ml-9 h-6 w-px bg-border"></div>
+          <div class="rounded-2xl border border-primary/40 bg-card p-4 shadow-lg shadow-primary/10 ring-2 ring-primary/10">
+            <div class="flex items-center gap-2 text-sm font-semibold"><img src={u('favicon.svg')} alt="" class="size-6 rounded-md" />Sqiril Browser <span class="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">on your computer</span></div>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-lg bg-muted/70 p-2.5"><div class="font-medium">Sends the agent</div><div class="mt-0.5 text-muted-foreground">the page as a list of buttons, links and fields</div></div>
+              <div class="rounded-lg bg-muted/70 p-2.5"><div class="font-medium">Does what it decides</div><div class="mt-0.5 text-muted-foreground">click, type, attach, in your own tab</div></div>
+            </div>
+            <div class="mt-2 flex items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-400/10 p-2.5 text-xs"><Icon name="shield" class="size-4 text-amber-500" /><span><span class="font-medium">Send this reply to Priya?</span> <span class="text-muted-foreground">It waits for you.</span></span></div>
+          </div>
+          <div class="ml-9 h-6 w-px bg-border"></div>
+          <div class="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <div class="flex items-center gap-2 text-sm font-semibold"><Icon name="terminal" class="size-5 text-primary" />Your coding agent <span class="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">your sign-in</span></div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {agents.map((a) => <span class="rounded-full border border-border bg-background px-3 py-1 text-xs">{a}</span>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features: each tile shows a small picture of the feature -->
+  <section id="features" class="scroll-mt-16 border-y border-border/60 bg-muted/30">
+    <div class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-sm font-medium text-primary">Features</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">Everything it can do</h2>
+        <p class="mt-5 text-lg text-muted-foreground">An assistant that acts, remembers and asks, inside a complete everyday browser.</p>
+      </div>
+
+      <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <!-- 1. approvals -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm lg:col-span-2">
+          <div class="grid flex-1 gap-6 sm:grid-cols-2">
+            <div>
+              <h3 class="text-lg font-semibold">Asks before anything that matters</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Buying, sending, posting and deleting stop at a card that says exactly what will happen. Attaching a file asks too. Terminal commands always ask, and risky ones ask every time, even if you allowed them before.</p>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="rounded-xl border border-amber-400/50 bg-amber-400/10 p-3">
+                <div class="flex items-center gap-1.5 font-medium"><Icon name="shield" class="size-3.5 text-amber-500" />Place the order for £18.99?</div>
+                <p class="mt-1 text-muted-foreground">InkDirect · HP 305 · arrives Thursday</p>
+                <div class="mt-2.5 flex gap-2"><span class="rounded-md bg-foreground px-2.5 py-1 font-medium text-background">Yes</span><span class="rounded-md border border-border px-2.5 py-1">Not yet</span></div>
+              </div>
+              <div class="rounded-xl border border-border bg-background p-3">
+                <div class="flex items-center gap-1.5 font-medium"><Icon name="terminal" class="size-3.5 text-primary" />Run <code class="rounded bg-muted px-1 font-mono">git status</code> in ~/project?</div>
+                <div class="mt-2.5 flex flex-wrap gap-1.5"><span class="rounded-md bg-foreground px-2 py-1 font-medium text-background">Allow once</span><span class="rounded-md border border-border px-2 py-1">Always allow</span><span class="rounded-md border border-border px-2 py-1">Deny</span></div>
+              </div>
+              <div class="rounded-xl border border-border bg-background p-3">
+                <div class="flex items-center gap-1.5 font-medium"><Icon name="file" class="size-3.5 text-primary" />Attach "Résumé" (Resume 2026.pdf) to linkedin.com?</div>
+                <div class="mt-2.5 flex gap-2"><span class="rounded-md bg-foreground px-2.5 py-1 font-medium text-background">Yes</span><span class="rounded-md border border-border px-2.5 py-1">No</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. the Brain -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Remembers you</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">The Brain keeps the people, places and projects you mention. Say once that Priya is your manager, and "send it to my manager" just works.</p>
+          <div class="mt-5 space-y-1.5 text-xs">
+            {[['You', 'lives in London'], ['Priya Shah', 'your manager'], ['Heathrow', 'home airport'], ['Northwind', 'applied 12 May']].map(([n, r]) => (
+              <div class="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5"><span class="size-2 rounded-full bg-primary"></span><span class="font-medium">{n}</span><span class="ml-auto text-muted-foreground">{r}</span></div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 3. site knowledge and flows -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Learns your sites</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">After a job goes well, Sqiril saves the steps as a flow for that site. Next time it is one click in the <code class="rounded bg-muted px-1 font-mono text-xs">/</code> menu. If a site changes and a run goes badly, rate it down and it tries to repair the flow.</p>
+          <div class="mt-5 overflow-hidden rounded-xl border border-border bg-background text-xs shadow-sm">
+            <div class="border-b border-border px-3 py-1.5 text-muted-foreground">/ · flows for amazon.co.uk</div>
+            {['reorder-ink', 'download-invoice', 'track-order'].map((f, i) => (
+              <div class:list={['flex items-center gap-2 px-3 py-1.5', i === 0 && 'bg-primary/10']}><Icon name="zap" class="size-3.5 text-primary" /><span class="font-mono">{f}</span>{i === 0 && <span class="ml-auto text-[10px] text-muted-foreground">learned last week</span>}</div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 4. show it once -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Show it once</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Stuck on an unusual widget? It asks you to do the task once while it records your clicks and keys on that page. Password typing is never recorded.</p>
+          <div class="relative mt-5 rounded-xl border-2 border-red-500/70 bg-background p-3 text-xs shadow-[0_0_24px_-4px_rgba(239,68,68,.55)]">
+            <div class="flex items-center gap-1.5 font-medium"><span class="size-2 animate-pulse rounded-full bg-red-500"></span>Recording: add a row to this sheet</div>
+            <div class="mt-2.5 flex gap-2"><span class="rounded-md bg-foreground px-2.5 py-1 font-medium text-background">Done</span><span class="rounded-md border border-border px-2.5 py-1">Cancel</span></div>
+          </div>
+        </div>
+
+        <!-- 5. four agents -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Four agents</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Same tools, different focus. Research only reads and cites. Work is extra careful with shared data. Learn studies how a site works.</p>
+          <div class="mt-5 grid grid-cols-4 gap-1 rounded-xl bg-muted p-1 text-center text-xs">
+            {['General', 'Research', 'Work', 'Learn'].map((a) => <span class:list={['rounded-lg py-1.5', a === 'Research' ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground']}>{a}</span>)}
+          </div>
+          <p class="mt-2 font-mono text-[11px] text-muted-foreground">/research best budget laptops 2026</p>
+        </div>
+
+        <!-- 6. reminders -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Reminders, not surprises</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Ask for something every day or week. When it is due, Sqiril reminds you and you start it with one click. It never runs in the background on its own.</p>
+          <div class="mt-5 flex items-center gap-3 rounded-xl border border-border bg-background p-3 text-xs shadow-sm">
+            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="calendar" class="size-4" /></span>
+            <div class="min-w-0"><div class="font-medium">Due now</div><div class="truncate text-muted-foreground">Check whether the order shipped</div></div>
+            <span class="ml-auto rounded-md bg-primary px-2.5 py-1 font-medium text-primary-foreground">Start</span>
+          </div>
+        </div>
+
+        <!-- 7. select text -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Select text, ask anything</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Highlight words on any page for a quick bar. In a text box it can rewrite what you selected.</p>
+          <div class="mt-5 rounded-xl border border-border bg-background p-3 text-xs leading-relaxed">
+            <p class="text-muted-foreground">The tenant must give <span class="rounded bg-primary/20 px-0.5 text-foreground">two months' written notice</span> before the end of the term.</p>
+            <div class="mt-2 inline-flex gap-0.5 rounded-lg border border-border bg-card p-0.5 shadow-md">{['Ask', 'Explain', 'Summarize', 'Translate'].map((b) => <span class="rounded-md px-2 py-1 hover:bg-muted">{b}</span>)}</div>
+          </div>
+        </div>
+
+        <!-- 8. canvas apps and files -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Works where others get stuck</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Rich editors, custom dropdowns, forms inside frames, and file uploads from My files. In Google Sheets it reads cells and types with real keys (formatting and charts are out of reach).</p>
+          <div class="mt-5 flex flex-wrap gap-1.5 text-xs">
+            {['Rich text editors', 'Custom dropdowns', 'Embedded frames', 'File uploads', 'Google Sheets cells'].map((c) => <span class="rounded-full border border-border bg-background px-2.5 py-1">{c}</span>)}
+          </div>
+        </div>
+
+        <!-- 9. a complete browser -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm md:col-span-2">
+          <div class="grid gap-6 sm:grid-cols-[1fr_1.2fr]">
+            <div>
+              <h3 class="text-lg font-semibold">A complete everyday browser</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Make it your default browser. Bring your bookmarks, history and extensions from Chrome in one step, and keep work and home apart with profiles.</p>
+            </div>
+            <div class="flex flex-wrap content-start gap-1.5 text-xs">
+              {['Tabs that sleep to save memory', 'Chrome Web Store extensions', 'Import from Chrome', 'Passwords in your system keyring', 'Private tabs', 'Profiles', 'Ad and tracker blocking', 'Reader view', 'Picture in picture', 'Save as PDF', 'Per-site zoom', 'Search all tabs'].map((c) => <span class="rounded-full border border-border bg-background px-2.5 py-1">{c}</span>)}
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. private and logged -->
+        <div class="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <h3 class="text-lg font-semibold">Private, with a full log</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground"><code class="rounded bg-muted px-1 font-mono text-xs">/activity</code> lists every page it opened, click and text typed. Private tabs log only the action name.</p>
+          <div class="mt-5 space-y-1 font-mono text-[11px] text-muted-foreground">
+            <div><span class="text-foreground">09:14</span> opened mail.google.com</div>
+            <div><span class="text-foreground">09:14</span> clicked "Reply"</div>
+            <div><span class="text-foreground">09:15</span> attached Contract signed.pdf</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-10 text-center"><a href={u('features/')} class="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium shadow-sm transition hover:bg-muted">Every feature, explained in detail <Icon name="arrow" class="size-4" /></a></p>
+    </div>
+  </section>
+
+  <!-- What people ask -->
+  <section class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-medium text-primary">Try asking</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Things you can hand over today</h2>
+    </div>
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {asks.map((a) => (
+        <div class="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div class="flex items-center gap-2.5"><span class="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name={a.icon} class="size-4" /></span><h3 class="font-semibold">{a.title}</h3></div>
+          <ul class="mt-4 space-y-2">
+            {a.items.map((t) => <li class="rounded-xl rounded-tr-sm bg-muted/70 px-3 py-2 text-sm leading-snug">"{t}"</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- For developers: testing mode, explained -->
+  <section id="developers" class="relative scroll-mt-16 overflow-hidden bg-[oklch(0.17_0_0)] text-neutral-100">
+    <div class="pointer-events-none absolute left-1/2 top-0 h-[22rem] w-[50rem] -translate-x-1/2 rounded-full bg-primary/30 blur-[120px]"></div>
+    <div class="relative mx-auto max-w-6xl px-5 py-20 sm:py-28">
+
+      <!-- intro -->
+      <div class="grid items-center gap-14 lg:grid-cols-[1fr_1.2fr]">
+        <div>
+          <p class="text-sm font-medium text-primary">For web developers · Development mode</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">Your coding agent writes the test. It runs with no AI.</h2>
+          <p class="mt-5 text-lg leading-relaxed text-neutral-400">Start Sqiril in development mode and your coding agent can drive it: it clicks through your app like a user, watching the network, the console and the cookies, then saves what it did as a plain-text test in your repo. From then on the test replays by itself in seconds, on your machine or in CI. The same result every run, and no AI cost.</p>
+          <div class="mt-6 flex flex-wrap gap-2 text-xs">
+            {['Claude Code', 'Codex', 'Antigravity', 'OpenCode', 'any MCP client'].map((a) => <span class="rounded-full border border-white/15 px-3 py-1 text-neutral-300">{a}</span>)}
+          </div>
+        </div>
+        <div class="text-neutral-900 dark:text-neutral-100 [&>div]:mb-24 lg:[&>div]:mb-20"><AppMock /></div>
+      </div>
+
+      <!-- the four steps -->
+      <h3 class="mt-24 text-xl font-semibold">How it works, start to finish</h3>
+      <ol class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {[
+          ['Run your app', 'Your dev server as usual, for example on http://localhost:5173.', 'npm run dev'],
+          ['Start Sqiril in development mode', 'An amber badge shows. A local MCP server starts on a fixed port, and the agent gets only browser and test tools: no memory, no saved pages, no terminal.', 'sqiril --dev --profile=work'],
+          ['Ask your agent for a test', 'Register Sqiril with your agent once in Settings. Then ask in plain words. It explores, adds checks, runs the test and saves the file.', '"Test checkout as a new visitor. Save it as tests/checkout.md."'],
+          ['Run it any time, with no AI', 'One file, sqiril-test.mjs, needs only Node 22. Exit code 0 passed, 1 failed, 2 Sqiril not running.', 'node sqiril-test.mjs tests/'],
+        ].map(([t, d, c], i) => (
+          <li class="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <span class="grid size-8 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
+            <div class="mt-4 font-semibold">{t}</div>
+            <p class="mt-1.5 flex-1 text-sm leading-relaxed text-neutral-400">{d}</p>
+            <code class="mt-4 block truncate rounded-lg bg-black/40 px-3 py-2 font-mono text-xs text-neutral-300">{c}</code>
+          </li>
+        ))}
+      </ol>
+
+      <!-- the test file and what a run prints -->
+      <h3 class="mt-20 text-xl font-semibold">A test is a file you can read</h3>
+      <p class="mt-2 max-w-3xl text-neutral-400">A title, a start address and numbered sentences. It is a strict format, not free English: a line Sqiril does not understand is an error that names the line, so nothing is guessed. The file lives next to your code and goes into review like any other change.</p>
+      <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-black/40">
+          <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-neutral-500"><Icon name="file" class="size-3.5" />tests/checkout.md</div>
+          <pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6"><span class="text-neutral-500"># Checkout</span>
+<span class="text-neutral-500">start: http://localhost:5173/</span>
+
+<span class="text-neutral-500">1.</span> <span class="text-primary">Start</span> as a new visitor
+<span class="text-neutral-500">2.</span> <span class="text-primary">Click</span> button <span class="text-amber-300">"Add to cart"</span> in <span class="text-amber-300">"Ceramic Mug"</span>
+<span class="text-neutral-500">3.</span> <span class="text-primary">Click</span> link <span class="text-amber-300">"Cart"</span>
+<span class="text-neutral-500">4.</span> <span class="text-primary">Click</span> button <span class="text-amber-300">"Place order"</span>
+<span class="text-neutral-500">5.</span> <span class="text-primary">Expect</span> the text <span class="text-amber-300">"Thank you!"</span>
+<span class="text-neutral-500">6.</span> <span class="text-primary">Expect</span> POST /api/order returns 200 once
+<span class="text-neutral-500">7.</span> <span class="text-primary">Expect</span> no console errors</pre>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-white/10 bg-black/40">
+          <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-neutral-500"><Icon name="terminal" class="size-3.5" />When it fails, it says why</div>
+          <pre class="overflow-x-auto p-4 font-mono text-[12.5px] leading-6 text-neutral-300"><span class="font-semibold text-red-400">FAIL</span> Checkout (5240 ms, 4 steps run)
+  <span class="text-amber-300">possible cause: the page logged an error:</span>
+  <span class="text-amber-300">TypeError: items is undefined</span>
+  <span class="text-emerald-400">✓</span> 1. reset_site (210 ms)
+  <span class="text-emerald-400">✓</span> 2. click button "Add to cart" in "Ceramic Mug"
+  <span class="text-emerald-400">✓</span> 3. click link "Cart" (95 ms)
+  <span class="text-red-400">✗</span> 4. click button "Place order" (5000 ms)
+      <span class="text-red-300">covered by dialog "Cookie notice"</span>
+  at http://localhost:5173/cart
+  screenshot: ~/Pictures/Sqiril Browser/checkout-fail.png</pre>
+        </div>
+      </div>
+
+      <!-- what it checks -->
+      <h3 class="mt-20 text-xl font-semibold">It checks what a screenshot cannot</h3>
+      <p class="mt-2 max-w-3xl text-neutral-400">A page can look perfect and still be broken. Each of these is one line in a test.</p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          ['Expect POST /api/order returns 200 once', 'A double submit that charges twice, or the wrong status code.'],
+          ['Expect no console errors', 'A JavaScript error the screen never shows.'],
+          ['Expect no failed requests', 'A 500 hidden behind a friendly "something went wrong".'],
+          ['Expect cookie "session" secure http only same site lax', 'A session cookie missing Secure, HttpOnly or SameSite.'],
+          ['Expect local storage "cart" is missing', 'State left behind after logout.'],
+          ['Type "ab" into "Search" key by key', 'Search-as-you-type and hover menus, with real key presses and real hover.'],
+        ].map(([code, catches]) => (
+          <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <code class="block font-mono text-[12px] leading-relaxed text-violet-300">{code}</code>
+            <p class="mt-2 text-sm text-neutral-400">Catches: {catches}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- why it holds up -->
+      <h3 class="mt-20 text-xl font-semibold">Built to stay reliable</h3>
+      <div class="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          ['Finds things like a person', 'Steps name what you see: a button by its words, a field by its label, "in" a product card. No CSS selectors to break when the markup changes.'],
+          ['No sleeps, ever', 'Every step waits until its target is shown, enabled and not covered. If something covers it, the failure names it.'],
+          ['No silent guessing', 'If a label is reworded, Sqiril can still find it and reports the step as healed with the edit to make. In strict mode, the default, that is a failure you fix on purpose.'],
+          ['Real input', 'Clicks, hover and key presses are real browser events, with a script fallback in hidden windows.'],
+          ['Runs in CI', 'Headless on Linux, macOS and Windows runners, with GitHub Actions and GitLab examples. A failed run keeps a screenshot.'],
+          ['One test, every environment', 'Put {host} or {port} in the start address and pass it on the command line: the same checks for local, staging and production.'],
+        ].map(([t, d]) => (
+          <div class="flex gap-3"><Icon name="check" class="mt-1 size-4 shrink-0 text-primary" /><div><div class="font-semibold">{t}</div><p class="mt-1 text-sm leading-relaxed text-neutral-400">{d}</p></div></div>
+        ))}
+      </div>
+
+      <div class="mt-14 flex flex-wrap gap-3">
+        <a href={u('test-your-app/')} class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 transition hover:brightness-110">Add tests to your project <Icon name="arrow" class="size-4" /></a>
+        <a href={u('developer/quick-start/')} class="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 px-5 text-sm font-medium transition hover:bg-white/10">Quick start</a>
+        <a href={u('developer/sentence-reference/')} class="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 px-5 text-sm font-medium transition hover:bg-white/10">Every sentence a test understands</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="mx-auto max-w-6xl px-5 py-20 sm:py-24">
+    <div class="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-14 text-center shadow-sm sm:px-14">
+      <div class="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent)]"></div>
+      <div class="relative">
+        <img src={u('favicon.svg')} alt="" class="mx-auto size-16 rounded-2xl shadow-xl shadow-primary/30" />
+        <h2 class="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">Get Sqiril Browser</h2>
+        <p class="mx-auto mt-3 max-w-lg text-muted-foreground">Version {VERSION}, for Linux, macOS and Windows. The Welcome setup brings your bookmarks, history and extensions over from Chrome.</p>
+        <div class="mt-12 grid gap-5 lg:grid-cols-3">
+          {PLATFORMS.map((p) => <PlatformCard platform={p} />)}
+        </div>
+        <a href={u('download/')} class="mt-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">All downloads and install steps <Icon name="arrow" class="size-3.5" /></a>
+      </div>
+    </div>
+  </section>
+</Site>

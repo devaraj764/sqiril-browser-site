@@ -1,0 +1,306 @@
+---
+// The hero drawing: the Sqiril window doing several real kinds of jobs, one at a time. Chips above it switch the scene, and it
+// moves on by itself every few seconds (stops when the visitor picks one, or prefers reduced motion). Made with HTML so it
+// is sharp at any size. Each page is drawn in the style of the real site it happens on (no logos copied); the people,
+// orders and values are made up.
+import Icon from './Icon.astro';
+
+type Scene = {
+  id: string; chip: string; icon: string; tab: string; tabHue: string; url: string; mode: string;
+  ask: string; steps: [string, string][]; approve?: string; note?: string; result?: string;
+  page: { kind: 'form' | 'mail' | 'shop' | 'sheet' | 'flights' | 'test'; title: string; sub?: string };
+};
+const scenes: Scene[] = [
+  {
+    id: 'apply', chip: 'Job application', icon: 'file', tab: 'Frontend Engineer · Northwind | LinkedIn', tabHue: 'from-sky-500 to-blue-700', url: 'linkedin.com/jobs/view/3981527740', mode: 'Work',
+    ask: 'Apply to this job with my résumé. Use my usual details.',
+    steps: [['Read', 'the form · 7 fields'], ['Filled', '5 fields from what it knows about you'], ['Chose', '"1 month" in Notice period'], ['Attached', 'Resume 2026.pdf from My files']],
+    approve: 'Submit the application?', note: 'Nothing is sent until you say so.',
+    page: { kind: 'form', title: 'Apply: Frontend Engineer', sub: 'Northwind · Careers' },
+  },
+  {
+    id: 'mail', chip: 'Email', icon: 'message', tab: 'Contract for review · Gmail', tabHue: 'from-rose-400 to-red-500', url: 'mail.google.com/mail/u/0/#inbox/FMfcgz', mode: 'Work',
+    ask: 'Reply to Priya, say I signed the contract, and attach it.',
+    steps: [['Found', '"Contract for review" from Priya'], ['Clicked', 'Reply'], ['Typed', 'the reply in the message box'], ['Attached', 'Contract signed.pdf, after you said yes']],
+    approve: 'Send this reply to Priya?', note: 'Sending, posting and deleting wait for you.',
+    page: { kind: 'mail', title: 'Contract for review' },
+  },
+  {
+    id: 'shop', chip: 'Shopping', icon: 'pointer', tab: 'HP 305 Ink · Amazon.co.uk', tabHue: 'from-slate-700 to-amber-400', url: 'amazon.co.uk/gp/offer-listing/B08GKX8V3Q',
+    mode: 'General', ask: 'Reorder the ink I bought in March from the cheapest seller, delivery included.',
+    steps: [['Opened', 'your orders and found the ink'], ['Compared', '3 sellers with delivery'], ['Chose', '£18.99, arrives Thursday'], ['Filled', 'your delivery address at checkout']],
+    approve: 'Place the order for £18.99?', note: 'It never pays without your OK.',
+    page: { kind: 'shop', title: 'HP 305 ink · 3 offers' },
+  },
+  {
+    id: 'sheet', chip: 'Spreadsheet', icon: 'layers', tab: 'Expenses 2026 · Google Sheets', tabHue: 'from-green-400 to-emerald-600', url: 'docs.google.com/spreadsheets/d/1xQ…/edit', mode: 'Work',
+    ask: 'Add today\'s LinkedIn invoice to the Expenses sheet.',
+    steps: [['Read', 'the cells: the last row is 41'], ['Clicked', 'cell A42'], ['Typed', 'one row with real key presses'], ['Read back', 'A42:D42 to check']],
+    result: 'Added the row and checked it. In Sheets I can read cells and type into them. Formatting, charts and menus I can\'t do, because the grid is a drawing.',
+    page: { kind: 'sheet', title: 'Expenses 2026' },
+  },
+  {
+    id: 'research', chip: 'Research', icon: 'search', tab: 'London to Lisbon · Google Flights', tabHue: 'from-sky-300 to-blue-600', url: 'google.com/travel/flights?q=LHR-LIS', mode: 'Research',
+    ask: 'Cheapest direct flight to Lisbon on the 14th?',
+    steps: [['Searched', 'Google Flights and 2 airline sites'], ['Clicked', '"Nonstop" on each'], ['Read', '23 direct flights']],
+    result: 'TAP 1355 at 07:40, €84. Next: 13:15, €97. Want me to open the booking page?',
+    page: { kind: 'flights', title: 'London → Lisbon · Thu 14' },
+  },
+  {
+    id: 'test', chip: 'Test your app', icon: 'code', tab: 'Mug Shop · localhost', tabHue: 'from-primary to-pink', url: 'localhost:5173/cart', mode: 'Claude Code',
+    ask: 'Go through checkout as a new visitor and save it as a test.',
+    steps: [['Clicked', '"Add to cart" in "Ceramic Mug"'], ['Clicked', '"Place order"'], ['Checked', 'POST /api/order → 200, once'], ['Checked', 'no console errors']],
+    result: 'Saved tests/checkout.md. It passes, and now runs with no AI: node sqiril-test.mjs tests/',
+    page: { kind: 'test', title: 'Mug Shop' },
+  },
+];
+const field = (label: string, value: string, d: number, select = false) => ({ label, value, d, select });
+const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada@example.com', 1.1), field('Phone', '+44 20 7946 0958', 1.3), field('Notice period', '1 month', 1.5, true)];
+---
+<div class="relative" data-hero-mock>
+  <!-- use-case chips -->
+  <div role="tablist" aria-label="What Sqiril can do" class="mb-6 flex flex-wrap justify-center gap-2">
+    {scenes.map((s, i) => (
+      <button type="button" role="tab" data-scene-chip={s.id} aria-selected={i === 0 ? 'true' : 'false'} class="scene-chip inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm backdrop-blur transition hover:text-foreground">
+        <Icon name={s.icon} class="size-3.5" />{s.chip}
+      </button>
+    ))}
+  </div>
+
+  <div class="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 rounded-[3rem] bg-gradient-to-tr from-primary/25 via-pink/15 to-transparent blur-3xl"></div>
+  {scenes.map((s, i) => (
+    <div data-scene={s.id} hidden={i !== 0} class="overflow-hidden rounded-2xl border border-border bg-card text-left shadow-2xl shadow-primary/10 ring-1 ring-black/5 dark:ring-white/5">
+      <!-- tabs -->
+      <div class="flex items-center gap-3 border-b border-border bg-muted/60 px-4 pt-2.5">
+        <div class="flex gap-1.5 pb-2.5"><span class="size-3 rounded-full bg-[#ff5f57]"></span><span class="size-3 rounded-full bg-[#febc2e]"></span><span class="size-3 rounded-full bg-[#28c840]"></span></div>
+        <div class="flex min-w-0 items-end gap-1 text-xs">
+          <div class="flex items-center gap-2 truncate rounded-t-lg border border-b-0 border-border bg-card px-3 py-1.5 font-medium"><span class={`size-3 shrink-0 rounded-sm bg-gradient-to-br ${s.tabHue}`}></span>{s.tab}</div>
+          <div class="hidden items-center gap-2 px-3 py-1.5 text-muted-foreground md:flex"><span class="size-3 rounded-sm bg-muted-foreground/30"></span>New tab</div>
+        </div>
+      </div>
+      <!-- toolbar -->
+      <div class="flex items-center gap-2 border-b border-border px-3 py-2">
+        <div class="flex gap-1 text-muted-foreground"><Icon name="chevron" class="size-4 rotate-180" /><Icon name="chevron" class="size-4 opacity-40" /></div>
+        <div class="flex min-w-0 flex-1 items-center gap-2 truncate rounded-lg bg-muted px-3 py-1.5 font-mono text-xs text-muted-foreground"><Icon name="lock" class="size-3 shrink-0" />{s.url}</div>
+        <div class="flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary"><Icon name="sparkles" class="size-3.5" />Copilot</div>
+      </div>
+      <div class="grid sm:grid-cols-[1fr_300px]">
+        <!-- the page -->
+        <div class="site relative min-h-[420px] overflow-hidden bg-white text-[13px] text-[#1f1f1f]">
+
+          {s.page.kind === 'form' && <div class="relative min-h-[420px] bg-[#f4f2ee]">
+            <!-- a job site in the style of LinkedIn: top bar, the job behind, the Easy Apply dialog on top -->
+            <div class="flex items-center gap-3 border-b border-black/10 bg-white px-4 py-2">
+              <span class="text-[15px] font-bold tracking-tight text-[#0a66c2]">LinkedIn</span>
+              <span class="flex h-7 w-40 items-center gap-1.5 rounded bg-[#edf3f8] px-2 text-[11px] text-black/50"><Icon name="search" class="size-3" />Search</span>
+              <div class="ml-auto flex gap-4 text-black/55">{['Home', 'Network', 'Jobs', 'Messaging'].map((n) => <span class:list={['text-[10px]', n === 'Jobs' && 'font-semibold text-black/90']}>{n}</span>)}</div>
+            </div>
+            <div class="p-4 opacity-60"><div class="h-3 w-1/2 rounded bg-black/15"></div><div class="mt-2 h-2.5 w-1/3 rounded bg-black/10"></div><div class="mt-4 h-2 w-5/6 rounded bg-black/10"></div><div class="mt-2 h-2 w-4/6 rounded bg-black/10"></div></div>
+            <div class="absolute inset-0 top-11 bg-black/40"></div>
+            <div class="absolute inset-x-6 top-14 rounded-lg bg-white shadow-2xl">
+              <div class="flex items-center justify-between border-b border-black/10 px-4 py-2.5"><span class="text-[14px] font-semibold">Apply to Northwind</span><Icon name="x" class="size-4 text-black/50" /></div>
+              <div class="px-4 pt-3"><div class="h-1.5 overflow-hidden rounded-full bg-black/10"><div class="h-full w-full rounded-full bg-[#0a66c2]"></div></div><div class="mt-1 text-right text-[10px] text-black/55">100%</div></div>
+              <div class="grid gap-x-3 gap-y-2 px-4 sm:grid-cols-2">
+                {formFields.map((f) => (
+                  <label class="block"><span class="text-[11px] text-black/60">{f.label}</span>
+                    <span class="step-in mt-0.5 flex items-center justify-between rounded border border-black/60 px-2 py-1.5 text-[12px] ring-2 ring-[#0a66c2]/25" style={`animation-delay:${f.d}s`}>{f.value}{f.select && <Icon name="chevron" class="size-3 rotate-90 text-black/60" />}</span>
+                  </label>
+                ))}
+              </div>
+              <div class="px-4 pt-3"><span class="text-[11px] text-black/60">Resume</span>
+                <div class="step-in mt-1 flex items-center gap-2.5 rounded-lg border-2 border-[#0a66c2] px-2.5 py-2" style="animation-delay:2.2s">
+                  <span class="rounded bg-[#cc1016] px-1.5 py-1 text-[9px] font-bold text-white">PDF</span>
+                  <span class="text-[11px]"><span class="block font-semibold">Resume 2026.pdf</span><span class="text-black/55">184 KB · uploaded just now</span></span>
+                  <span class="ml-auto grid size-4 place-items-center rounded-full bg-[#0a66c2] text-white"><Icon name="check" class="size-2.5" /></span>
+                </div>
+              </div>
+              <div class="mt-3 flex justify-end gap-2 border-t border-black/10 px-4 py-2.5">
+                <span class="rounded-full border border-[#0a66c2] px-3 py-1 text-[12px] font-semibold text-[#0a66c2]">Back</span>
+                <span class="relative rounded-full bg-[#0a66c2] px-3 py-1 text-[12px] font-semibold text-white">Submit application<span class="ring-in absolute -inset-1 rounded-full ring-2 ring-amber-400"></span></span>
+              </div>
+            </div>
+          </div>}
+
+          {s.page.kind === 'mail' && <div class="min-h-[420px] bg-[#f6f8fc]">
+            <!-- webmail in the style of Gmail: search on top, folders on the left, the open message with a reply -->
+            <div class="flex items-center gap-3 px-3 py-2">
+              <Icon name="menu" class="size-4 text-black/60" />
+              <span class="flex items-center gap-1.5 text-[15px] text-black/60"><span class="grid size-5 place-items-center rounded bg-[#ea4335] text-white"><Icon name="message" class="size-3" /></span>Gmail</span>
+              <span class="ml-4 flex h-8 flex-1 items-center gap-2 rounded-full bg-[#e9eef6] px-3 text-[12px] text-black/55"><Icon name="search" class="size-3.5" />Search mail</span>
+              <span class="grid size-7 place-items-center rounded-full bg-[#7e57c2] text-[11px] font-medium text-white">A</span>
+            </div>
+            <div class="flex">
+              <div class="hidden w-36 shrink-0 px-2 md:block">
+                <div class="mb-3 inline-flex items-center gap-2 rounded-2xl bg-[#c2e7ff] px-4 py-3 text-[12px] font-medium"><Icon name="file" class="size-3.5" />Compose</div>
+                {[['Inbox', '3', true], ['Starred', '', false], ['Snoozed', '', false], ['Sent', '', false], ['Drafts', '1', false]].map(([n, c, on]) => (
+                  <div class:list={['flex justify-between rounded-r-full py-1 pl-4 pr-3 text-[12px]', on ? 'bg-[#d3e3fd] font-semibold' : 'text-black/75']}><span>{n}</span><span>{c}</span></div>
+                ))}
+              </div>
+              <div class="mr-2 mb-2 min-h-[360px] flex-1 rounded-2xl bg-white px-5 py-4">
+                <div class="text-[17px]">Contract for review <span class="ml-1 rounded bg-black/[0.06] px-1.5 py-0.5 align-middle text-[10px] text-black/60">Inbox</span></div>
+                <div class="mt-3 flex items-center gap-2.5">
+                  <span class="grid size-8 place-items-center rounded-full bg-[#0b8043] text-[12px] font-medium text-white">P</span>
+                  <div class="text-[12px]"><span class="font-semibold">Priya Shah</span> <span class="text-black/55">&lt;priya@studio.example&gt;</span><div class="text-[11px] text-black/55">to me · 09:12</div></div>
+                </div>
+                <p class="mt-3 text-[12px] leading-relaxed text-black/80">Hi Ada, here is the contract for the spring project. Could you sign it and send it back this week? Thanks!</p>
+                <div class="step-in mt-4 rounded-xl border border-black/10 shadow-[0_1px_3px_rgba(0,0,0,.15)]" style="animation-delay:1s">
+                  <div class="border-b border-black/10 px-3 py-1.5 text-[11px] text-black/55">↩ Priya Shah</div>
+                  <p class="px-3 pt-2 text-[12px] leading-relaxed">Hi Priya, I've signed the contract; it's attached. Looking forward to starting. Ada</p>
+                  <div class="step-in mx-3 mt-2 flex w-56 items-center gap-2 rounded bg-[#f5f5f5] px-2 py-1.5 text-[11px]" style="animation-delay:1.8s"><span class="rounded-sm bg-[#ea4335] px-1 text-[8px] font-bold text-white">PDF</span><span class="truncate font-medium text-[#0b57d0]">Contract signed.pdf</span><span class="ml-auto text-black/50">92K</span></div>
+                  <div class="flex items-center gap-3 px-3 py-2.5">
+                    <span class="relative rounded-full bg-[#0b57d0] px-4 py-1.5 text-[12px] font-medium text-white">Send<span class="ring-in absolute -inset-1 rounded-full ring-2 ring-amber-400"></span></span>
+                    <span class="text-[13px] text-black/50">A&nbsp;&nbsp;📎&nbsp;&nbsp;🔗&nbsp;&nbsp;☺</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>}
+
+          {s.page.kind === 'shop' && <div class="min-h-[420px] bg-white">
+            <!-- a store in the style of Amazon: dark header with a yellow search button, product, other sellers -->
+            <div class="flex items-center gap-3 bg-[#131921] px-3 py-2 text-white">
+              <span class="text-[15px] font-bold tracking-tight">amazon<span class="text-[11px] font-normal text-white/80">.co.uk</span></span>
+              <span class="hidden text-[10px] leading-tight text-white/70 sm:block">Deliver to Ada<br /><b class="text-white">London E2</b></span>
+              <span class="flex h-8 flex-1 overflow-hidden rounded-md bg-white text-[12px] text-black/70"><span class="flex items-center bg-[#e6e6e6] px-2 text-[10px]">All ▾</span><span class="flex flex-1 items-center px-2">hp 305 ink</span><span class="grid w-9 place-items-center bg-[#febd69] text-black"><Icon name="search" class="size-4" /></span></span>
+              <span class="text-[10px] leading-tight text-white/70">Returns<br /><b class="text-white">&amp; Orders</b></span>
+              <span class="text-[12px] font-bold">🛒</span>
+            </div>
+            <div class="bg-[#232f3e] px-3 py-1 text-[11px] text-white/90">☰ All&nbsp;&nbsp;&nbsp;Today's Deals&nbsp;&nbsp;&nbsp;Buy Again&nbsp;&nbsp;&nbsp;Office Products</div>
+            <div class="grid grid-cols-[120px_1fr] gap-4 p-4">
+              <div class="grid aspect-square place-items-center rounded bg-[#f7f7f7]"><div class="h-16 w-12 rounded-md bg-gradient-to-b from-[#1b1b1b] to-[#3a3a3a] shadow-md"><div class="mt-6 h-3 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-300"></div></div></div>
+              <div>
+                <div class="text-[15px] leading-snug">HP 305 Tri-colour Original Ink Cartridge</div>
+                <div class="mt-1 flex items-center gap-1 text-[11px]"><span class="text-[#de7921]">★★★★☆</span><span class="text-[#007185]">12,418 ratings</span></div>
+                <div class="mt-0.5 text-[11px] text-black/60"><span class="rounded-sm bg-[#cc0c39] px-1 py-px text-[10px] font-medium text-white">Bought before</span> You ordered this on 14 Mar</div>
+                <div class="mt-3 text-[11px] font-bold">Other sellers · delivery included</div>
+                <div class="mt-1.5 space-y-1.5">
+                  {[['InkDirect', '£18.99', 'FREE delivery Thursday', true], ['PrintWorld', '£17.49', '+ £3.99 delivery Friday', false], ['OfficeHub', '£21.00', 'FREE delivery Wednesday', false]].map(([n, p, d, best], k) => (
+                    <div class:list={['step-in flex items-center justify-between rounded-md border px-2.5 py-1.5', best ? 'border-[#007185] bg-[#f0f8fa] ring-1 ring-[#007185]' : 'border-black/15']} style={`animation-delay:${0.8 + k * 0.3}s`}>
+                      <div><span class="text-[14px] font-medium">{p}</span> <span class="text-[11px] text-black/60">{d}</span><div class="text-[10px] text-black/55">Sold by <span class="text-[#007185]">{n}</span></div></div>
+                      {best ? <span class="relative rounded-full bg-[#ffd814] px-3 py-1 text-[11px]">Add to Basket<span class="ring-in absolute -inset-1 rounded-full ring-2 ring-amber-500"></span></span> : <span class="rounded-full border border-black/20 px-3 py-1 text-[11px] text-black/60">Add to Basket</span>}
+                    </div>
+                  ))}
+                </div>
+                <p class="mt-2 text-[11px] text-[#565959]">PrintWorld looks cheaper, but costs £21.48 with delivery.</p>
+              </div>
+            </div>
+          </div>}
+
+          {s.page.kind === 'sheet' && <div class="min-h-[420px] bg-[#f9fbfd]">
+            <!-- a spreadsheet in the style of Google Sheets: title and menus, toolbar, formula bar, grid, sheet tabs -->
+            <div class="flex items-center gap-2.5 px-3 pt-2">
+              <span class="grid h-7 w-5 place-items-center rounded-sm bg-[#0f9d58]"><span class="grid size-3 grid-cols-2 gap-px"><span class="bg-white"></span><span class="bg-white"></span><span class="bg-white"></span><span class="bg-white"></span></span></span>
+              <div><div class="text-[14px]">Expenses 2026 <span class="text-black/40">☆</span></div><div class="flex gap-2.5 text-[11px] text-black/70">{['File', 'Edit', 'View', 'Insert', 'Format', 'Data', 'Tools'].map((m) => <span>{m}</span>)}</div></div>
+              <span class="ml-auto rounded-full bg-[#c2e7ff] px-3 py-1.5 text-[11px] font-medium">Share</span>
+            </div>
+            <div class="mx-3 mt-2 flex items-center gap-3 rounded-full bg-[#edf2fa] px-3 py-1 text-[11px] text-black/60"><span>↶ ↷ 🖶</span><span>100% ▾</span><span>€ % .0</span><span>Default ▾</span><span class="font-bold">B</span><span class="italic">I</span></div>
+            <div class="mt-1.5 flex items-center border-y border-black/10 bg-white text-[11px]"><span class="w-14 border-r border-black/10 px-2 py-1">D42</span><span class="border-r border-black/10 px-2 italic text-black/40">fx</span><span class="px-2">180</span></div>
+            <div class="bg-white text-[11px]">
+              <div class="grid grid-cols-[2rem_1fr_1fr_1fr_1fr] bg-[#f8f9fa] text-center text-black/60">{['', 'A', 'B', 'C', 'D'].map((c) => <div class="border-b border-r border-black/10 py-0.5">{c}</div>)}</div>
+              {[[40, 'Date', 'Category', 'Vendor', 'Amount'], [41, 'Mar 30', 'Design', 'Studio K', '€450.00'], [42, 'Apr 22', 'Ads', 'LinkedIn', '€180.00'], [43, '', '', '', ''], [44, '', '', '', ''], [45, '', '', '', ''], [46, '', '', '', '']].map((r) => (
+                <div class:list={['grid grid-cols-[2rem_1fr_1fr_1fr_1fr]', r[0] === 42 && 'step-in bg-[#e8f0fe]']} style={r[0] === 42 ? 'animation-delay:1.2s' : ''}>
+                  {r.map((c, k) => <div class:list={['truncate border-b border-r border-black/10 px-1.5 py-[3px]', k === 0 && 'bg-[#f8f9fa] text-center text-black/60', k === 4 && 'text-right', r[0] === 40 && k > 0 && 'font-bold', r[0] === 42 && k === 4 && 'outline outline-2 -outline-offset-1 outline-[#1a73e8]']}>{c}</div>)}
+                </div>
+              ))}
+            </div>
+            <div class="absolute inset-x-0 bottom-0 flex items-center gap-1 border-t border-black/10 bg-[#f9fbfd] px-3 py-1 text-[11px] text-black/60"><span class="px-1">+ ≡</span><span class="rounded-t bg-[#e1e9f7] px-3 py-1 font-medium text-[#0b57d0]">2026</span><span class="px-3 py-1">2025</span></div>
+          </div>}
+
+          {s.page.kind === 'flights' && <div class="min-h-[420px] bg-white">
+            <!-- flight search in the style of Google Flights: trip options, from/to/date, Stops filter, result list -->
+            <div class="flex items-center gap-2 border-b border-black/10 px-4 py-2 text-[15px] text-black/60"><Icon name="menu" class="size-4" /><span class="text-[#1a73e8]">✈</span> Google Flights</div>
+            <div class="mx-4 mt-3 rounded-lg p-3 shadow-[0_1px_3px_rgba(60,64,67,.3)]">
+              <div class="flex gap-4 text-[11px] text-black/70"><span>⇄ One way ▾</span><span>👤 1 ▾</span><span>Economy ▾</span></div>
+              <div class="mt-2 grid grid-cols-3 gap-2 text-[12px]">{['◯ London', '⦿ Lisbon', '📅 Thu, 14 May'].map((v) => <span class="rounded border border-black/25 px-2 py-1.5">{v}</span>)}</div>
+            </div>
+            <div class="mx-4 mt-3 flex gap-2 text-[11px]">
+              <span class="step-in rounded-lg border border-[#1a73e8] bg-[#e8f0fe] px-2.5 py-1 font-medium text-[#1967d2]" style="animation-delay:.6s">✓ Nonstop only</span>
+              {['Airlines ▾', 'Bags ▾', 'Price ▾', 'Times ▾'].map((c) => <span class="rounded-lg border border-black/25 px-2.5 py-1 text-black/70">{c}</span>)}
+            </div>
+            <div class="mx-4 mt-3 text-[13px] font-medium">Best departing flights</div>
+            <div class="mx-4 mt-1.5 overflow-hidden rounded-lg border border-black/15">
+              {[['07:40 – 10:20', 'TAP Air Portugal', '#e5261e', '€84', true], ['13:15 – 15:55', 'easyJet', '#ff6600', '€97', false], ['18:05 – 20:45', 'British Airways', '#2a5caa', '€132', false]].map(([t, a, c, p, best], k) => (
+                <div class:list={['step-in flex items-center gap-3 border-b border-black/10 px-3 py-2 last:border-b-0', best && 'bg-[#e8f0fe]/60']} style={`animation-delay:${0.9 + k * 0.3}s`}>
+                  <span class="size-5 shrink-0 rounded-full" style={`background:${c}`}></span>
+                  <div class="flex-1"><div class="text-[12px] font-medium">{t}</div><div class="text-[10px] text-black/55">{a}</div></div>
+                  <div class="text-[11px] text-black/70">2 hr 40 min<div class="text-[10px] text-black/55">LHR–LIS</div></div>
+                  <span class="w-16 text-[11px] text-black/70">Nonstop</span>
+                  <span class:list={['w-10 text-right text-[13px] font-medium', best && 'text-[#188038]']}>{p}</span>
+                </div>
+              ))}
+            </div>
+          </div>}
+
+          {s.page.kind === 'test' && <div class="min-h-[420px] bg-background p-6 text-sm text-foreground">
+            <div class="text-lg font-semibold tracking-tight">{s.page.title}</div>
+            <div class="mt-5 grid grid-cols-3 gap-3">
+              {[['Ceramic Mug', '$18', 'from-amber-200 to-orange-300', true], ['Travel Mug', '$26', 'from-sky-200 to-indigo-300', false], ['Espresso Cup', '$12', 'from-rose-200 to-fuchsia-300', false]].map(([n, p, hue, t]) => (
+                <div class="rounded-xl border border-border bg-card p-2.5">
+                  <div class={`aspect-[4/3] rounded-lg bg-gradient-to-br ${hue} dark:opacity-70`}></div>
+                  <div class="mt-2 text-xs font-medium">{n}</div><div class="text-[11px] text-muted-foreground">{p}</div>
+                  <div class="relative mt-2"><div class="rounded-md bg-foreground py-1 text-center text-[11px] font-medium text-background">Add to cart</div>{t && <div class="ring-in absolute -inset-1 rounded-lg ring-2 ring-primary"></div>}</div>
+                </div>
+              ))}
+            </div>
+          </div>}
+        </div>
+
+        <!-- the Copilot -->
+        <aside class="hidden flex-col border-l border-border bg-card sm:flex">
+          <div class="flex items-center gap-2 border-b border-border px-4 py-2.5 text-xs">
+            <span class="grid size-5 place-items-center rounded-md bg-gradient-to-br from-primary to-pink text-white"><Icon name="sparkles" class="size-3" /></span>
+            <span class="font-medium">Copilot</span><span class="text-muted-foreground">· {s.mode}</span>
+          </div>
+          <div class="flex-1 space-y-3 p-4 text-xs">
+            <div class="ml-6 rounded-xl rounded-tr-sm bg-primary px-3 py-2 leading-relaxed text-primary-foreground">{s.ask}</div>
+            <ol class="relative space-y-2.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-border">
+              {s.steps.map(([v, w], k) => (
+                <li class="step-in relative flex gap-2.5" style={`animation-delay:${0.4 + k * 0.45}s`}>
+                  <span class="relative mt-1 size-[11px] shrink-0 rounded-full border-2 border-card bg-primary"></span>
+                  <span class="leading-snug"><span class="font-medium">{v}</span> <span class="text-muted-foreground">{w}</span></span>
+                </li>
+              ))}
+            </ol>
+            {s.approve ? (
+              <div class="step-in rounded-xl border border-amber-400/50 bg-amber-400/10 p-3" style={`animation-delay:${0.5 + s.steps.length * 0.45}s`}>
+                <div class="flex items-center gap-1.5 font-medium"><Icon name="shield" class="size-3.5 text-amber-500" />{s.approve}</div>
+                <p class="mt-1 leading-relaxed text-muted-foreground">{s.note}</p>
+                <div class="mt-2.5 flex gap-2"><span class="rounded-md bg-foreground px-2.5 py-1 font-medium text-background">Yes</span><span class="rounded-md border border-border px-2.5 py-1">Not yet</span></div>
+              </div>
+            ) : (
+              <div class="step-in rounded-xl rounded-tl-sm bg-muted px-3 py-2 leading-relaxed" style={`animation-delay:${0.5 + s.steps.length * 0.45}s`}>{s.result}</div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  ))}
+  <p class="mt-4 text-center text-xs text-muted-foreground">Example tasks on real sites; the people, orders and prices are made up. Sqiril is not affiliated with the sites shown.</p>
+</div>
+
+<style>
+  .scene-chip[aria-selected='true'] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 16px -6px color-mix(in oklch, var(--primary) 60%, transparent); }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero-mock]');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLElement>('[data-scene-chip]')];
+    const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + chips.length) % chips.length;
+      const id = chips[at].dataset.sceneChip;
+      chips.forEach((c, k) => c.setAttribute('aria-selected', String(k === at)));
+      scenes.forEach((s) => {
+        const on = s.dataset.scene === id;
+        s.hidden = !on;
+        if (on) s.querySelectorAll<HTMLElement>('.step-in, .ring-in').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }); // replay the steps
+      });
+    };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = still ? 0 : window.setInterval(() => show(at + 1), 6500);
+    chips.forEach((c, k) => c.addEventListener('click', () => { window.clearInterval(timer); timer = 0; show(k); }));
+    const asked = chips.findIndex((c) => c.dataset.sceneChip === new URLSearchParams(location.search).get('scene')); // ?scene=sheet links to one use case
+    if (asked >= 0) { window.clearInterval(timer); timer = 0; show(asked); }
+  }
+</script>

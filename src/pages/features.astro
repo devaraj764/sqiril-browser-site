@@ -1,0 +1,130 @@
+---
+// Every feature, explained. The home page stays short and links here. Each item says what it does, then how to use it.
+// The facts come from the user guide (docs/user) and the developer guide; keep them in step when behaviour changes.
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+
+type Item = { t: string; d: string; use?: string; more?: string };
+type Group = { id: string; icon: string; title: string; lead: string; items: Item[] };
+
+const groups: Group[] = [
+  {
+    id: 'copilot', icon: 'sparkles', title: 'The Copilot', lead: 'The assistant that works on websites for you, in your own tabs.',
+    items: [
+      { t: 'Ask in plain words', d: 'Open the panel and type what you want. The Copilot works in the tab you are looking at, and every action appears in the chat as it happens: what it opened, clicked and typed. You can type a correction while it is running and it sees it on its next step. Stop cancels the run.', use: 'Press Ctrl+E, type, press Enter.' },
+      { t: 'Reads a page like a list of controls', d: 'Instead of raw HTML, the Copilot sees the buttons, links and fields on a page as a numbered list. That makes it quicker and far less likely to click the wrong thing.' },
+      { t: 'Clicks, types and fills in forms', d: 'It clicks, types into text boxes and rich editors, picks options in custom dropdowns, fills a whole form in one go, scrolls panels, goes back, and opens, switches and closes tabs. It can take screenshots of what it sees.', use: '"Fill in this form with my details."' },
+      { t: 'Attaches files', d: 'On upload fields, including those in Gmail-like apps and inside embedded frames, it can attach files you keep in My files, such as your résumé. Each attachment asks first ("Attach Resume.pdf to this page?"), and uploads are off in private tabs.', use: 'Add your files in My files, then ask: "Apply with my résumé."' },
+      { t: 'Works in Google Sheets and other canvas apps', d: 'A spreadsheet like Google Sheets is drawn as a picture, so a normal page reader sees nothing. For these apps the Copilot has four tools: read the cells as text with their addresses, click a cell, type with real key presses, and copy a selection. That covers reading values and entering data. It cannot do formatting, charts or menus, because there is nothing on the page for it to find. If it gets stuck it can ask you to show it once (see "Show it once").', use: '"Read the totals in column D." "Add this row at the bottom."' },
+      { t: 'Asks before anything that matters', d: 'Buying, sending, posting and deleting stop at a card that says what will happen. Nothing goes out until you approve.' },
+      { t: 'Terminal commands always ask', d: 'If you allow it, the Copilot can run commands. Each one shows the command and the folder, and you choose Allow once, Always allow (only simple safe commands, saved by name), Allow all this session, or Deny. Risky ones always ask, even if you allowed them before: recursive deletes, sudo, force-pushes, writing to disks, and anything that reads .ssh, .aws or keychains. Terminal access is off while a private tab is active.' },
+      { t: 'Four agents', d: 'The same browser tools with a different focus. General is for everyday questions. Research searches several sources, compares and cites, and never changes anything. Work is extra careful with email, docs, spreadsheets and tickets, and asks before sending or changing shared data. Learn builds lasting knowledge of how to do something on a site.', use: 'Switch in the chat header, or start a message with /research, /work or /learn.' },
+      { t: 'Show it once', d: 'When the Copilot cannot work out how to do something, such as a canvas app or an unusual widget, it asks you to do the task once. The page edge glows red while Sqiril records your clicks, keys and scrolls on that page only. Typing in password fields is never recorded. Afterwards it replays what you showed it, and /record turns it into a short saved guide. Recordings stay on your computer and are not made in private tabs.', use: 'Type /record how I add a row to this sheet.' },
+      { t: 'Scheduled tasks', d: 'Ask for something regularly, like "check whether the order shipped every morning". Sqiril never starts a task on its own. When one is due it reminds you and you start it with one click, because the Copilot works in the tab you are looking at. Scheduled tasks are listed in the Brain, where you can delete them.', use: '/schedule daily check the order status' },
+      { t: 'Slash commands', d: '/summarize, /solo, /schedule, /remember, /explain-sitemap, /save, /new, /clear, /history, /brain, /settings, /activity and /help. On a site Sqiril knows, the menu also lists that site\'s saved flows, so a repeat job is one click.', use: 'Type / in the message box.' },
+      { t: 'Select text for a quick question', d: 'Select text on any page and a small bar appears with Ask, Explain, Summarize and Translate. In an editable field it can rewrite your selection. You can turn the bar off in Settings.' },
+      { t: 'Chats, resume and history', d: 'Chats are saved and searchable with /history. Long chats are compacted automatically so they keep fitting. If a run stops partway, because you pressed Stop, an error occurred or you quit, a Resume card lets you carry on from the step where it stopped.' },
+      { t: 'Activity log and usage', d: '/activity lists what the Copilot did: pages opened, clicks, text typed, commands run and things saved. In private tabs only the name of the action is logged. Settings › Usage shows tokens and, where your agent reports it, cost, per day, provider and model.' },
+      { t: 'No API key, no new account', d: 'The Copilot runs through the coding agent you already have: Claude Code, Codex, Antigravity or OpenCode. Settings shows which are installed and signed in, and can install Claude Code or Codex for you (this needs Node.js).' },
+    ],
+  },
+  {
+    id: 'memory', icon: 'layers', title: 'Memory: the Brain and site knowledge', lead: 'Sqiril keeps notes and uses them next time, so you explain less. All of it is on your computer.',
+    items: [
+      { t: 'The Brain', d: 'It keeps the people, places, organizations, projects and topics you mention (you are the first entry), with relations like "works at Acme" and keywords so related words still find them. It also keeps short summaries of finished tasks, scheduled tasks, and pages you save. At the start of a task the Copilot looks it up. It learns from your own messages, not from every page you read.', use: 'Open it with /brain or the More menu. Rename or delete anything in it.' },
+      { t: 'Save pages to the Brain', d: 'Keep a page or document with a summary and keywords written for it, so you can find it later by what it was about. Turn on Remember pages in Settings to save the pages you read automatically (off by default).', use: '/save, or More menu › More tools › Save page to Brain.' },
+      { t: 'Site knowledge', d: 'For each website Sqiril keeps a folder with a guide to how the site works, the tasks it has done there, shortcuts, and any tests saved for it. Open a site in Settings › Site knowledge to read and edit the guide and flows, forget a single tip, or delete everything it knows about the site. An edit that would break the site is refused and the old file is kept.' },
+      { t: 'Flows: tasks it has seen work', d: 'Do a job on a site, then ask for the same kind of job again. Sqiril checks the finished run, asks the AI whether it is worth saving, runs the result through a checklist, and saves it as a flow with the steps written out. From then on it appears in the / menu for that site and the Copilot reads it before starting.', use: 'Type / on the site and pick the flow.' },
+      { t: 'Flows that repair themselves', d: 'Sites change. If a run that used a flow went badly, rate it down in the chat. Sqiril marks that flow as not working, works out which step failed, and tries to patch it for the next run. You can also edit or delete the steps yourself.' },
+      { t: 'Shortcuts', d: 'Address templates learned from pages a successful run visited, such as a results page, so next time it can open the page directly instead of clicking through. Always an https address on the same site, at most 20 per site.' },
+      { t: 'You control it', d: 'Learn from chats is on by default and can be switched off, which stops updates to the Brain, tips and flows. Export the Brain to a file and import it on another computer or profile. Deleting something is permanent.' },
+    ],
+  },
+  {
+    id: 'browser', icon: 'globe', title: 'A complete browser', lead: 'Everything you expect from an everyday browser, on Linux, macOS and Windows.',
+    items: [
+      { t: 'Tabs', d: 'Pin tabs (they shrink to an icon), mute a tab playing sound, drag to reorder, right-click for more, search all your tabs, and reopen closed ones. Unused tabs go to sleep after 15 minutes to save memory and reload when you click them. A small readout shows memory and CPU use, with a breakdown per tab.', use: 'Ctrl+T new, Ctrl+W close, Ctrl+Shift+T reopen, Ctrl+Shift+A search tabs.' },
+      { t: 'Address bar and search', d: 'Type an address or search words. Suggestions come from your history, addresses you typed before and past searches. Local addresses like localhost open over http. A page that cannot open shows a plain error with the reason. Pick one of ten search engines; the default is DuckDuckGo.', use: 'Ctrl+L' },
+      { t: 'Bookmarks, history and downloads', d: 'Star a page to bookmark it, optionally show a bookmarks bar, browse and search history, and see your downloads. The new tab page shows tiles for the sites you visit most.', use: 'Ctrl+D, Ctrl+H, Ctrl+J' },
+      { t: 'Find, zoom, print and save', d: 'Find text on the page, zoom (remembered per site), print, save a page as HTML or PDF, view the page source, and open developer tools.', use: 'Ctrl+F, Ctrl++, Ctrl+P, Ctrl+S, Ctrl+U, F12' },
+      { t: 'Reader view, picture in picture, translate', d: 'Reader view strips a page to its article text. Picture in picture floats a playing video above other windows. Translate asks the Copilot to translate the page.', use: 'More menu › More tools.' },
+      { t: 'Chrome extensions', d: 'Open an extension\'s Chrome Web Store page and press Add extension, or load an unpacked folder in Settings. Electron supports part of the extension API, so most content-script and storage extensions work, while some toolbar popups may not.' },
+      { t: 'Import from Chrome', d: 'Bring over bookmarks, the home page, the last 90 days of history, typed addresses, your search engine and Web Store extensions. It never changes Chrome. It does not copy cookies or passwords. Export passwords from Chrome as a CSV and import that file.' },
+      { t: 'Passwords', d: 'Sqiril offers to save a login when you submit a form. Passwords are encrypted with your system keyring and only filled on the site\'s own address when you pick the login. They are never exported. On Linux without a keyring, saving is switched off rather than store them in plain text.' },
+      { t: 'Private tabs', d: 'A separate session that is thrown away: no history, no saved sites. The Copilot logs actions there by name only, tests refuse to run in one, and terminal access is off.', use: 'Ctrl+Shift+N' },
+      { t: 'Profiles', d: 'A profile is a separate Sqiril with its own cookies, history, bookmarks, passwords, Brain and settings, in its own window. Use one for work and one for home, or one per client.', use: 'Settings › Profiles, or --profile=name' },
+      { t: 'Site permissions', d: 'Camera, microphone, location and notifications are asked once per site and remembered. Review or reset them from the lock button next to the address bar, which also shows the site\'s cookies and blocked trackers.' },
+      { t: 'Ad and tracker blocking', d: 'Blocks requests from inside a page to a built-in list of well-known ad, tracking and fingerprinting hosts. On by default. If a page breaks, turn it off in Settings.' },
+      { t: 'Menus drawn by Sqiril', d: 'Right-click menus, dropdowns and selects are drawn by Sqiril itself, so they look and behave the same on every system.' },
+    ],
+  },
+  {
+    id: 'testing', icon: 'code', title: 'Test your web app', lead: 'For web developers: a coding agent writes the test once, then it runs with no AI.',
+    items: [
+      { t: 'Development mode', d: 'Start Sqiril with --dev and an amber badge appears. The Copilot panel stays closed, an MCP server starts on a fixed local port, and a coding agent gets only browser and test tools. Memory, saved pages, schedules and terminal commands are refused. --headless runs it with no window, for CI.', use: 'Settings registers Sqiril with Claude Code, Codex, Antigravity or OpenCode in one click.' },
+      { t: 'Your agent writes the test', d: 'Ask your coding agent to test a behaviour. It browses your app in Sqiril while you watch, turns what it did into numbered steps, adds checks, runs the test and saves it as a markdown file in your repo.', use: '"Go through checkout as a new visitor and write a test for it."' },
+      { t: 'Plain-text tests in your repo', d: 'A test is a markdown file: a title, a start address and numbered sentences such as Click button "Place order" and Expect the text "Thank you!". It is a strict format, not free English, so a line that is not understood is an error that names the line. Files go into code review like any other change.' },
+      { t: 'Runs with no AI', d: 'The saved test replays in a window or headless, in seconds, with the same result every run and no cost. One file, sqiril-test.mjs, needs only Node 22. Exit code 0 means all passed, 1 a test failed, 2 Sqiril is not running.' },
+      { t: 'Checks a screenshot cannot make', d: 'A request sent exactly once with the right status, no console errors, no failed requests, cookie flags (Secure, HttpOnly, SameSite), and local storage keys. These catch double submits, a 500 hidden behind a friendly message, unsafe cookies and state left behind after logout.' },
+      { t: 'Real input', d: 'Clicks, hover and key presses are real browser events, with a script fallback in hidden windows. Use a visible window, or a virtual screen on Linux, for tests that depend on real hover or typing.' },
+      { t: 'Failures that explain themselves', d: 'A failed step names what covered its target, lists the candidates, and shows the open dialog or the page text. Failed runs print a screenshot path you can keep as a CI artifact.' },
+      { t: 'No guessing', d: 'If a label was reworded, Sqiril can heal the step and tell you. In strict mode a healed step is a failure, so you fix it on purpose.' },
+      { t: 'CI and environments', d: 'Run the same files in GitHub Actions or GitLab on Linux, macOS and Windows. Put a placeholder in the start address and pass the host on the command line, so one test covers local, staging and production.' },
+    ],
+  },
+];
+---
+<Site title="Features: Sqiril Browser" description="Every Sqiril Browser feature explained: the Copilot that works on websites, the Brain and site knowledge, the browser itself, and testing your own web app.">
+  <section class="relative overflow-hidden border-b border-border/60">
+    <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
+    <div class="mx-auto max-w-6xl px-5 pb-14 pt-16 sm:pt-20">
+      <p class="text-sm font-medium text-primary">Features</p>
+      <h1 class="mt-2 max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl">Everything Sqiril can do</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Four parts: the Copilot that works on websites, the memory that makes it quicker each time, a complete everyday browser, and testing for the web apps you build. Each feature says what it does and how to use it.</p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[220px_1fr]">
+    <nav class="hidden lg:block" aria-label="On this page">
+      <ul class="sticky top-24 space-y-1 text-sm">
+        {groups.map((g) => <li><a href={`#${g.id}`} class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"><Icon name={g.icon} class="size-4" />{g.title.split(':')[0]}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="space-y-20">
+      {groups.map((g) => (
+        <section id={g.id} class="scroll-mt-24">
+          <div class="flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={g.icon} class="size-5" /></span>
+            <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{g.title}</h2>
+          </div>
+          <p class="mt-3 text-muted-foreground">{g.lead}</p>
+          <div class="mt-8 divide-y divide-border/70 rounded-2xl border border-border bg-card shadow-sm">
+            {g.items.map((it) => (
+              <div class="grid gap-2 p-5 sm:grid-cols-[210px_1fr] sm:gap-8 sm:p-6">
+                <h3 class="font-semibold">{it.t}</h3>
+                <div>
+                  <p class="leading-relaxed text-muted-foreground">{it.d}</p>
+                  {it.use && <p class="mt-2.5 text-sm"><span class="font-medium">Try:</span> <span class="text-muted-foreground">{it.use}</span></p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section class="rounded-2xl border border-border bg-muted/40 p-6 sm:p-8">
+        <h2 class="text-xl font-semibold tracking-tight">Ready to try it?</h2>
+        <p class="mt-2 text-muted-foreground">Download Sqiril, or read the step-by-step guides.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={u('download/')} class="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 transition hover:brightness-110"><Icon name="download" class="size-4" /> Download</a>
+          <a href={u('user/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition hover:bg-muted">User guide</a>
+          <a href={u('test-your-app/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition hover:bg-muted">Test your app</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Site>

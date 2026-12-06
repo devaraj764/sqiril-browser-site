@@ -1,0 +1,100 @@
+---
+// A drawing of the Sqiril window (made with HTML, so it is sharp at any size and follows light and dark): a shop page with the
+// cursor clicking "Add to cart", and the Copilot panel showing its work as a timeline, like the real app.
+import Icon from './Icon.astro';
+const steps = [
+  { verb: 'Navigate', what: 'localhost:5173' },
+  { verb: 'Click', what: '"Add to cart" in "Ceramic Mug"' },
+  { verb: 'Click', what: '"Place order"' },
+  { verb: 'Checked', what: 'POST /api/order → 200, once' },
+  { verb: 'Checked', what: 'no console errors' },
+];
+const products = [
+  { name: 'Ceramic Mug', price: '$18', hue: 'from-amber-200 to-orange-300 dark:from-amber-300/70 dark:to-orange-400/70', target: true },
+  { name: 'Travel Mug', price: '$26', hue: 'from-sky-200 to-indigo-300 dark:from-sky-300/60 dark:to-indigo-400/60' },
+  { name: 'Espresso Cup', price: '$12', hue: 'from-rose-200 to-fuchsia-300 dark:from-rose-300/60 dark:to-fuchsia-400/60' },
+];
+---
+<div class="relative">
+  <div class="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 rounded-[3rem] bg-gradient-to-tr from-primary/25 via-pink/15 to-transparent blur-3xl"></div>
+  <div class="overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-primary/10 ring-1 ring-black/5 dark:ring-white/5">
+    <!-- tabs -->
+    <div class="flex items-center gap-3 border-b border-border bg-muted/60 px-4 pt-2.5">
+      <div class="flex gap-1.5 pb-2.5"><span class="size-3 rounded-full bg-[#ff5f57]"></span><span class="size-3 rounded-full bg-[#febc2e]"></span><span class="size-3 rounded-full bg-[#28c840]"></span></div>
+      <div class="flex min-w-0 items-end gap-1 text-xs">
+        <div class="flex items-center gap-2 rounded-t-lg border border-b-0 border-border bg-card px-3 py-1.5 font-medium"><span class="size-3 rounded-sm bg-gradient-to-br from-amber-300 to-orange-400"></span>Mug Shop</div>
+        <div class="hidden items-center gap-2 px-3 py-1.5 text-muted-foreground sm:flex"><span class="size-3 rounded-sm bg-gradient-to-br from-primary to-pink"></span>Sqiril docs</div>
+      </div>
+    </div>
+    <!-- toolbar -->
+    <div class="flex items-center gap-2 border-b border-border px-3 py-2">
+      <div class="flex gap-1 text-muted-foreground"><Icon name="chevron" class="size-4 rotate-180" /><Icon name="chevron" class="size-4 opacity-40" /></div>
+      <div class="flex flex-1 items-center gap-2 rounded-lg bg-muted px-3 py-1.5 font-mono text-xs text-muted-foreground"><Icon name="lock" class="size-3" />localhost:5173</div>
+      <div class="flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary"><Icon name="sparkles" class="size-3.5" />Copilot</div>
+    </div>
+    <!-- page + copilot -->
+    <div class="grid sm:grid-cols-[1fr_280px]">
+      <div class="relative min-h-[400px] bg-background p-5">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold tracking-tight">Mug Shop</div>
+          <div class="flex gap-4 text-xs text-muted-foreground"><span>Shop</span><span>About</span><span class="text-foreground">Cart (0)</span></div>
+        </div>
+        <div class="mt-5 grid grid-cols-3 gap-3">
+          {products.map((p) => (
+            <div class="rounded-xl border border-border bg-card p-2.5">
+              <div class={`aspect-[4/3] rounded-lg bg-gradient-to-br ${p.hue} grid place-items-center`}>
+                <div class="relative h-1/2 w-1/3 rounded-b-xl rounded-t-sm bg-white/75 shadow-inner dark:bg-white/45"><span class="absolute -right-[38%] top-[18%] h-1/2 w-[45%] rounded-r-full border-[3px] border-l-0 border-white/75 dark:border-white/45"></span></div>
+              </div>
+              <div class="mt-2 text-xs font-medium">{p.name}</div>
+              <div class="text-[11px] text-muted-foreground">{p.price}</div>
+              <div class="relative mt-2">
+                <div class="rounded-md bg-foreground py-1 text-center text-[11px] font-medium text-background">Add to cart</div>
+                {p.target && <>
+                  <div class="ring-in absolute -inset-1 rounded-lg ring-2 ring-primary"></div>
+                  <span class="ring-in absolute -top-6 left-1/2 -translate-x-1/2 rounded-md bg-primary px-1.5 py-0.5 font-mono text-[10px] text-primary-foreground shadow">[12]</span>
+                  <svg class="cursor-move absolute left-[55%] top-1/2 z-10 size-5 drop-shadow-md" viewBox="0 0 24 24"><path d="M4.04 4.04 11 21l2.5-7.5L21 11Z" fill="white" stroke="black" stroke-width="1.5" stroke-linejoin="round" /></svg>
+                </>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <aside class="hidden flex-col border-l border-border bg-card sm:flex">
+        <div class="flex items-center gap-2 border-b border-border px-4 py-2.5 text-xs">
+          <span class="grid size-5 place-items-center rounded-md bg-gradient-to-br from-primary to-pink text-white"><Icon name="sparkles" class="size-3" /></span>
+          <span class="font-medium">Copilot</span><span class="text-muted-foreground">· Claude Code</span>
+        </div>
+        <div class="flex-1 space-y-3 p-4 text-xs">
+          <div class="ml-6 rounded-xl rounded-tr-sm bg-muted px-3 py-2 leading-relaxed">Buy a mug, then save it as a test.</div>
+          <ol class="relative space-y-2.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-border">
+            {steps.map((s, i) => (
+              <li class="step-in relative flex gap-2.5 pl-0" style={`animation-delay:${0.5 + i * 0.55}s`}>
+                <span class="relative mt-1 size-[11px] shrink-0 rounded-full border-2 border-card bg-primary"></span>
+                <span class="leading-snug"><span class="font-medium">{s.verb}</span> <span class="text-muted-foreground">{s.what}</span></span>
+              </li>
+            ))}
+            <li class="step-in relative flex gap-2.5" style={`animation-delay:${0.5 + steps.length * 0.55}s`}>
+              <span class="relative mt-0.5 grid size-[11px] shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Icon name="check" class="size-2" /></span>
+              <span class="leading-snug"><span class="font-medium">Saved</span> <span class="font-mono text-muted-foreground">tests/buy-a-mug.md</span></span>
+            </li>
+          </ol>
+          <div class="step-in flex items-center gap-2 pt-1" style={`animation-delay:${1 + steps.length * 0.55}s`}>
+            <span class="flex gap-0.5"><span class="size-1 animate-bounce rounded-full bg-primary"></span><span class="size-1 animate-bounce rounded-full bg-primary [animation-delay:150ms]"></span><span class="size-1 animate-bounce rounded-full bg-primary [animation-delay:300ms]"></span></span>
+            <span class="shimmer font-medium">Running it with no AI…</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <!-- the saved test, replayed in a terminal -->
+  <div class="float absolute -bottom-24 -right-4 hidden w-[330px] overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] font-mono text-[11px] leading-relaxed text-neutral-300 shadow-2xl lg:block xl:-right-12">
+    <div class="flex items-center gap-2 border-b border-white/10 px-3 py-2 text-neutral-500"><Icon name="terminal" class="size-3.5" />sqiril-test tests/</div>
+    <div class="px-3 py-2.5">
+      <div><span class="rounded bg-emerald-500/15 px-1 font-semibold text-emerald-400">PASS</span> Buy a mug <span class="text-neutral-500">(1.4 s, 7 steps)</span></div>
+      <div class="mt-1 text-neutral-400"><span class="text-emerald-400">✓</span> 2. click button "Add to cart" in…</div>
+      <div class="text-neutral-400"><span class="text-emerald-400">✓</span> 6. expect POST /api/order 200 once</div>
+      <div class="text-neutral-400"><span class="text-emerald-400">✓</span> 7. expect no console errors</div>
+      <div class="mt-1.5 text-emerald-400">all 1 test(s) passed · exit 0</div>
+    </div>
+  </div>
+</div>
