@@ -35,9 +35,9 @@ Open `http://127.0.0.1:5199/` in any browser. You see a heading, **Sqiril smoke 
 
 Leave this terminal running.
 
-## 2. Start Sqiril in development mode
+## 2. Start Sqiril so you can watch
 
-In a second terminal:
+The runner starts Sqiril by itself when it is not running (hidden, and closed again at the end). In this tutorial you want to see it, so start it yourself in a second terminal:
 
 ```
 sqiril --dev --profile=tutorial
@@ -171,17 +171,20 @@ Real hover and key presses need a **visible window**. A hidden (headless) window
 
 ## 8. When Sqiril is not running
 
-Stop Sqiril, or use a profile that is not running, and run a test:
+Use a profile that is not running, and run a test:
 
 ```
 node sqiril-test.mjs my-tests/press.md --profile=nope
 ```
 
 ```
-Sqiril is not running in dev mode (no /home/you/.config/sqirilbrowser-nope/mcp.json). Start it with: sqiril --dev --profile=nope
+Starting Sqiril (profile nope, hidden)…
+PASS Press shows a message (…)
+…
+Sqiril closed.
 ```
 
-The exit code is `2`, which CI treats as "the tool did not run", different from `1`, "a test failed".
+The runner started Sqiril itself, hidden, and closed it when it was done (add `--keep` to leave it open). Without `--profile` it uses the `dev` profile, the same one coding agents use. If Sqiril cannot be started (not installed, or no display on a Linux server without `xvfb-run`), the exit code is `2`, which CI treats as "the tool did not run", different from `1`, "a test failed".
 
 ## 9. Run a whole folder, then close Sqiril
 

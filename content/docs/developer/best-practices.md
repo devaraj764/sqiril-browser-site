@@ -35,10 +35,10 @@ nav_order: 9
 
 ## Organising
 
-- Keep tests in your repo (`tests/*.md`) next to the code they cover, and review them in pull requests.
+- Keep tests in your repo (`.sqiril/tests/*.md`) next to the code they cover, and review them in pull requests.
 - Use `{port}`-style placeholders for anything that differs by environment.
 - Use one profile per purpose (`--profile=ci`, `--profile=work`) so cookies and settings do not leak between runs.
-- Keep **tests** (check your app, no AI) separate from **flows** (tasks the Copilot does for you). Do not put a flow in `tests/`.
+- Put a task several tests do (sign in, check out) in a **flow** (`.sqiril/flows/`) and use it with `Do flow`; keep the checks in the tests. The same flow is what the Copilot follows on your real site, so keep it free of `Expect` lines.
 
 ## What not to use Sqiril for
 

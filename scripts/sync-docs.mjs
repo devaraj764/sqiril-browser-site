@@ -67,11 +67,13 @@ const yamlStr = (v) => JSON.stringify(String(v));
 
 /** Copies the docs and returns the sidebar for Starlight. */
 export function sync({ base = '/', quiet = false } = {}) {
-  const pages = walk(DOCS).map((f) => {
-    const rel = path.relative(DOCS, f).replace(/\\/g, '/');
-    const { data, body } = parseFront(fs.readFileSync(f, 'utf8'));
-    return { rel, data, body };
-  });
+  const pages = walk(DOCS)
+    .map((f) => {
+      const rel = path.relative(DOCS, f).replace(/\\/g, '/');
+      const { data, body } = parseFront(fs.readFileSync(f, 'utf8'));
+      return { rel, data, body };
+    })
+    .filter((p) => !p.rel.startsWith('contributor/'));
 
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const p of pages) {
@@ -80,7 +82,9 @@ export function sync({ base = '/', quiet = false } = {}) {
     if (p.data.description) fm.push(`description: ${yamlStr(p.data.description)}`);
     const out = path.join(OUT, p.rel);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    let body = convertBody(p.body, base);
+    let body = convertBody(p.body, base)
+      .replace(/^\|[^\n]*contributor\/[^\n]*\n?/gm, '')
+      .replace(/\[([^\]]+)\]\([^)]*\/contributor\/[^)]*\)/g, '$1');
     fs.writeFileSync(out, `---\n${fm.join('\n')}\n---\n\n<!-- Generated from docs/${p.rel} by scripts/sync-docs.mjs in the site repo. Edit that file in the app repo instead. -->\n\n${body}`);
   }
 

@@ -61,15 +61,16 @@ If a double submit bug sends two requests, `once` fails. Other forms: `a request
 
 ```markdown
 # Server error shows a message
-start: http://localhost:5173/?bug=server-error
+start: http://localhost:5173/
 
-1. Click button "Place order"
-2. Expect the text "Something went wrong"
-3. Expect POST /api/order returns 500 once
-4. Expect no text "undefined"
+1. When POST /api/order returns 500
+2. Click button "Place order"
+3. Expect the text "Something went wrong"
+4. Expect POST /api/order returns 500 once
+5. Expect no text "undefined"
 ```
 
-Pair a UI message with the request status so a hidden 500 cannot pass as success.
+`When … returns 500` fakes the server's answer, so you need no special server mode. Pair a UI message with the request status so a hidden 500 cannot pass as success. The same works for empty lists (`returns 200 with []`), slow answers (`takes 3 seconds`, then expect the spinner) and no network (`fails`).
 
 ## A cookie banner that may or may not show
 
@@ -148,6 +149,21 @@ start: http://localhost:5173/reports
 ```
 
 Every step already waits for its target to be shown, enabled and not covered, so you rarely need an explicit wait. Use `Wait for the text` for results that appear later without a click.
+
+## The mobile layout works
+
+```markdown
+# Mobile menu
+start: http://localhost:5173/
+device: phone
+
+1. Expect "Desktop menu" to be hidden
+2. Click button "Open menu"
+3. Click link "Pricing"
+4. Expect the URL to contain "/pricing"
+```
+
+The page loads with a phone's screen, touch and user agent, so CSS media queries, `pointer: coarse` and server-side mobile detection all see a phone. Keep one file per device when both layouts matter.
 
 ## Run the same test against different environments
 

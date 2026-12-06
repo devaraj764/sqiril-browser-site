@@ -50,6 +50,14 @@ answers can be remembered so the user is not asked every time. Unattended runs n
 
 Exports: `rules`, `ask`, `answer`, `reply`, `cancelAll`, `resetSession`, `commandKey`, `isRisky`
 
+### `autofill-data.js`
+
+Saved addresses and payment cards for filling forms. Addresses are kept as plain text, like history and bookmarks. A card's
+number is encrypted with the OS keyring (the same rule as passwords: no real keyring, no cards) and is only decrypted when the
+user picks the card on an https page. The security code (CVC) is never stored.
+
+Exports: `addresses`, `saveAddress`, `removeAddress`, `address`, `cards`, `saveCard`, `removeCard`, `cardFor`, `clearAll`, `cardsAvailable`
+
 ### `bin.js`
 
 Finds an agent CLI (claude, codex, agy, opencode) so it can be started with spawn/execFile on any OS.
@@ -70,6 +78,12 @@ Exports: `isBlocked`
 Bookmarks, stored in sqiril.db. One row per address.
 
 Exports: `has`, `add`, `addMany`, `removeUrl`, `remove`, `list`, `setFolder`, `folders`
+
+### `card-check.js`
+
+Card number checks, with no Electron so tests can load them.
+
+Exports: `luhn`, `brandOf`
 
 ### `chats.js`
 
@@ -204,13 +218,22 @@ One-shot text question to whichever AI the user chose (no tools, no browsing). U
 
 Exports: `ask`, `askJson`
 
+### `mcp-connect.js`
+
+What a coding agent's config runs to reach Sqiril: the launcher (mcp-launcher.cjs) started by Sqiril's own program as Node.
+The launcher starts a hidden Sqiril in the "dev" profile on the first browser tool call, so a developer never starts it by hand.
+This file puts the launcher in a fixed place (next to the default profile's data, so an update or an AppImage's changing mount
+folder does not break the agent's config) and describes the command for skill.js to register.
+
+Exports: `DEV_PROFILE`, `writeToolCache`, `launcherSpec`, `refreshLauncher`
+
 ### `mcp-server.js`
 
 A local MCP server that exposes the browser as tools, so external agents (Claude Code, Codex, ...) can drive it.
 Security: bound to 127.0.0.1 only, bearer token required, Host header checked (DNS-rebinding guard),
 and it lives only as long as a run. Sensitive actions still go through the user's approval dialog.
 
-Exports: `startMcpServer`
+Exports: `toolList`, `startMcpServer`
 
 ### `memory.js`
 
@@ -268,11 +291,41 @@ Linux and macOS: mode 0600. Windows ignores modes, so the inherited permissions 
 
 Exports: `lockCommand`, `lockFile`
 
+### `problem-check.js`
+
+Problem reports, the part with no Electron: cleaning error text so it can be shown and shared, keeping a short list, and building
+the GitHub issue link. Nothing is sent from here: the user opens the link, reads the issue and submits it themselves.
+
+Exports: `scrub`, `entry`, `add`, `reportBody`, `issueUrl`, `isCrash`
+
+### `problems.js`
+
+Problem reports: Sqiril keeps a short list of its own crashes and errors on this computer (userData/problems.json), with
+personal details taken out (problem-check.js). Nothing is uploaded: Settings shows the list, and "Report on GitHub" opens a
+prefilled issue the user reads and submits. Web pages' own script errors are not recorded, and a crashed tab is recorded
+without its address.
+
+Exports: `list`, `record`, `clear`, `onProblem`, `view`, `reportUrl`, `install`
+
 ### `profiles.js`
 
 Profiles: each one is a separate Sqiril data folder (cookies, history, bookmarks, passwords, Brain, settings), opened in its own window.
 
-Exports: `launchedPlain`, `current`, `list`, `setPref`, `create`, `remove`, `open`
+Exports: `launchedPlain`, `current`, `dataDirOf`, `list`, `setPref`, `create`, `remove`, `open`
+
+### `project.js`
+
+The .sqiril folder in a developer's project: one place for what Sqiril knows about the app and for its UI tests.
+  .sqiril/site.json   { "id", "name", "matches": ["http://localhost:5173/*", "https://myapp.com/*"], "description" }
+  .sqiril/GUIDE.md    how the app works (pages, words it uses, pitfalls)
+  .sqiril/flows/*.md  how to do one task, in the fixed test sentences, with {inputs}: the Copilot follows it on the real site,
+                      and a test runs it with no AI ("Do flow "checkout" with product "Mug"")
+  .sqiril/tests/*.md  tests: steps, flows and Expect lines
+It is the same layout as a site's knowledge folder in Sqiril, so it can be added to Sqiril as that site's knowledge, or published
+on the live site for every Sqiril user (publish, site-file.js). A coding agent's launcher tells Sqiril which project it works in; Sqiril then reads the folder for pages that match
+site.json, and the test tools save to and run from it. No Electron here: the parts are tested on their own.
+
+Exports: `DIR`, `setCurrent`, `currentRoot`, `findRoot`, `validRoot`, `folderOf`, `flowText`, `flowsMap`, `testsMap`, `testNames`, `testFile`, `testText`, `specFor`, `saveTest`, `saveFlow`, `check`, `parts`, `publish`, `flowFromTest`
 
 ### `recorder-steps.js`
 
@@ -330,6 +383,19 @@ Windows is left alone (GUI apps there get the full PATH; bin.js handles npm's fo
 
 Exports: `commonDirs`, `mergePath`, `parseShellOutput`, `pathReady`, `fixPath`
 
+### `site-file.js`
+
+The file a website publishes for Sqiril at https://<site>/.well-known/sqiril.json: its own guide and flows, built from the
+project's .sqiril folder after its tests pass (sqiril-test --publish). Sqiril reads it when the Copilot works on that site
+(site-owner.js), so every Sqiril user gets the site's own knowledge, and because the file lives on the site, it is the site's word.
+  { "sqiril": 1, "id", "name", "description", "matches": [live patterns only], "guide",
+    "flows": [{ "name", "description", "inputs": [], "body": "numbered steps", "checks": ["the page shows \"Thank you\""] }],
+    "checked": "2026-12-06T10:00:00Z", "tests": { "passed": 12, "total": 12 } }
+Also here: the parts of a test that make knowledge (a flow's checks, a flow cut out of a test) and moving development addresses
+to the live site. No Electron here, so all of it is tested on its own.
+
+Exports: `FORMAT`, `WELL_KNOWN`, `isDevHost`, `globToRe`, `liveMatches`, `originOfGlob`, `localize`, `checkPhrase`, `flowChecks`, `doneNote`, `flowFromTest`, `buildSiteFile`, `parseSiteFile`
+
 ### `site-knowledge.js`
 
 Site knowledge: what Sqiril knows about one website, one folder per site in <userData>/site-knowledge/<host>/:
@@ -342,9 +408,18 @@ Site knowledge: what Sqiril knows about one website, one folder per site in <use
   .disabled   present when the site's knowledge is switched off
 Older "site packs" (installed into <userData>/sitepacks and listed in the site_packs table) and the site tips that used to live in
 the Brain are moved here once (migrate()). The parser still reads the older pack formats (sqiril-pack.json, SKILL.md) so the migration can.
-Nothing here is created by hand or published: learn.js writes it after tasks, and the Site knowledge page lets the user read, edit, switch off or delete it.
+learn.js writes it after tasks, a project's .sqiril folder can be added (importProject), and the Site knowledge page lets the user read,
+edit, switch off or delete it. What a website publishes about itself is kept apart (site-owner.js) and joined in allForUrl.
 
-Exports: `hostKey`, `hostOfGlob`, `testsDir`, `globToRe`, `forOs`, `thisOs`, `osInfo`, `parsePlatforms`, `parseSkill`, `loadFolder`, `RULES`, `rulebookMarkdown`, `lintSteps`, `validateFolder`, `addTip`, `siteFlows`, `checkLearnedFlow`, `saveLearnedFlow`, `VERIFY_AFTER`, `BROKEN_AFTER`, `recordFlowRuns`, `learnedFlowsOf`, `demoteFlowRuns`, `shortcutsFromRun`, `matchesShortcut`, `checkShortcut`, `learnShortcuts`, `getFlowFile`, `saveFlowFile`, `list`, `removeTip`, `removeShortcut`, `remove`, `setEnabled`, `allForUrl`, `forUrl`, `flowShownOn`, `promptBlock`, `rng`, `chooseAmongFlows`, `shortcutsForGoal`, `resetReads`, `flowsUsed`, `flowsRead`, `readTests`, `readFlow`, `hasFlows`, `setOnChanged`, `commandAvailability`, `listFiles`, `readPackFile`, `writePackFile`, `deletePackFile`, `renamePackFile`
+Exports: `hostKey`, `hostOfGlob`, `testsDir`, `globToRe`, `forOs`, `thisOs`, `osInfo`, `parsePlatforms`, `parseSkill`, `loadFolder`, `RULES`, `rulebookMarkdown`, `lintSteps`, `validateFolder`, `importProject`, `refreshProjects`, `addTip`, `siteFlows`, `checkLearnedFlow`, `saveLearnedFlow`, `VERIFY_AFTER`, `BROKEN_AFTER`, `recordFlowRuns`, `learnedFlowsOf`, `demoteFlowRuns`, `shortcutsFromRun`, `matchesShortcut`, `checkShortcut`, `learnShortcuts`, `getFlowFile`, `saveFlowFile`, `list`, `removeTip`, `removeShortcut`, `remove`, `setEnabled`, `allForUrl`, `forUrl`, `flowShownOn`, `promptBlock`, `rng`, `chooseAmongFlows`, `shortcutsForGoal`, `resetReads`, `flowsUsed`, `flowsRead`, `readTests`, `readFlow`, `hasFlows`, `setOnChanged`, `commandAvailability`, `listFiles`, `readPackFile`, `writePackFile`, `deletePackFile`, `renamePackFile`
+
+### `site-owner.js`
+
+Knowledge a website publishes about itself at https://<site>/.well-known/sqiril.json (see site-file.js for the format).
+Read only when the Copilot works on that site (not on every page you visit), at most once a day per site, without your cookies,
+and kept in <userData>/site-guides/<host>.json. Setting "siteGuides" switches it off; a site can be switched off on its own.
+
+Exports: `STALE_DAYS`, `refresh`, `packFor`, `list`, `setOff`
 
 ### `sites.js`
 
@@ -358,7 +433,7 @@ The "sqiril-browser" skill: instructions for coding agents (Claude Code, Codex, 
 drive Sqiril Browser over MCP, written for the case of testing the agent's own web product.
 Installing it just writes this text to the agent's skills folder.
 
-Exports: `SKILL`, `installSkill`, `installMcp`, `mcpStatus`, `removeMcp`
+Exports: `SKILL`, `installSkill`, `installMcp`, `codexBlock`, `mcpStatus`, `removeMcp`
 
 ### `test-md.js`
 
@@ -367,7 +442,7 @@ This is a strict parser, not an AI: a line that does not match a pattern is an e
 The result is the same spec the runner already uses (see webtest.js), so a test behaves the same either way.
 No Electron imports here: the command-line runner uses this file too.
 
-Exports: `GRAMMAR`, `parseTestMd`, `specToMd`
+Exports: `DEVICES`, `parseDevice`, `GRAMMAR`, `flowName`, `frontMatter`, `parseTestMd`, `specToMd`, `placeholders`, `expandFlows`
 
 ### `tools.js`
 
@@ -381,6 +456,21 @@ Move your data by file: export bookmarks and the Brain to JSON, import them else
 Passwords are never exported.
 
 Exports: `exportAll`, `importAll`
+
+### `update-check.js`
+
+Which release is newer and which of its files installs on this system. Plain module, no Electron, so tests can load it.
+
+Exports: `parseVersion`, `compareVersions`, `pickAsset`, `newestRelease`
+
+### `updater.js`
+
+Updates: looks for a newer version among the releases of the public site repo, downloads the installer for this system and
+installs it, only when the user clicks. Windows runs the setup and restarts; an AppImage is replaced in place and restarted.
+The .deb and the .dmg are opened for the user to install, since they need an administrator (deb) or a drag into Applications
+(unsigned dmg). Pre-release versions (0.2.1-beta) are offered only to someone already on a pre-release.
+
+Exports: `view`, `onChange`, `check`, `download`, `install`
 
 ### `upload.js`
 
@@ -399,6 +489,29 @@ Cost: Claude Code reports its own. For the API it is estimated from the price ta
 Models missing from the table show tokens only.
 
 Exports: `estimate`, `clean`, `record`, `summary`, `reset`
+
+### `visual-diff.js`
+
+Comparing two screenshots for "Expect ... to look like "name"". Plain module, no Electron: it works on raw 4-byte-per-pixel
+bitmaps (BGRA from Electron's nativeImage, but the order does not matter here), so tests can load it.
+
+Exports: `compareBitmaps`, `DEFAULT_TOLERANCE`, `parseTolerance`, `shotName`
+
+### `watch-check.js`
+
+Page watchers, the part with no Electron: reading a number out of text and deciding whether a check should notify the user.
+A watcher looks at a whole page or one part of it and fires when the text changes, when a text appears or goes away, or when the
+first number in it goes below or above a value. No AI is used: the same page gives the same answer.
+
+Exports: `KINDS`, `EVERY`, `norm`, `parseNumber`, `addedLines`, `holds`, `evaluate`, `describe`
+
+### `watch.js`
+
+Page watchers: "tell me when this price drops below 2,000" or "when this page changes". Each one is checked on its schedule in
+a hidden window with the user's normal session (so pages they are signed in to work), with no AI, and a notification is shown
+when its condition becomes true. Stored in userData/watches.json.
+
+Exports: `list`, `remove`, `add`, `update`, `due`, `checkSoon`, `readPage`, `runDue`, `SELECTOR_OF`
 
 ### `web-menu.js`
 
@@ -478,12 +591,20 @@ A tiny static file server for the CI test pages: node scripts/serve-dir.mjs <fol
 
 ### `sqiril-test.mjs`
 
-Runs UI tests in a running Sqiril (started with --dev or --mcp), with no AI. Exit code 1 if any test fails.
+Runs UI tests in Sqiril, with no AI. Exit code 1 if any test fails, 2 if Sqiril could not be reached or started.
+When Sqiril is not running in the profile (default "dev"), it is started hidden and closed again when the tests are done.
 One file with no imports beyond Node itself: copy it into your own project and run it there (Node 22).
-  node sqiril-test.mjs <folder | test.md | test.json> [--profile=name] [--lenient] [--slow[=ms]] [--quit] [--set key=value ...]
---quit closes Sqiril when the tests are done (development mode only).
+  node sqiril-test.mjs [folder | test.md | test.json]   (default: the project's .sqiril/tests) [--profile=name] [--lenient] [--slow[=ms]] [--quit] [--report=file.html] [--junit=file.xml] [--update-screens] [--keep] [--publish[=folder]] [key=value ...]
+--quit closes Sqiril when the tests are done (development mode only); one this run started is closed anyway unless --keep.
+--report writes one HTML page with every test, its steps and, for a failure, the screenshot, the last requests and console
+messages. --junit writes JUnit XML, which CI systems (GitHub, GitLab, Jenkins) show as test results.
+Visual checks ("Expect the page to look like "home"") compare with PNGs in __screens__/<test file name>/ next to the tests: a
+missing one is created (commit it), a changed one is written beside it as <name>.actual.png and <name>.diff.png.
+--update-screens: pictures that look different pass and become the new baselines (look at the diff in git before committing).
 Strict by default: a step whose label was reworded FAILS instead of passing as "healed" (use --lenient to allow healing).
 {key} placeholders in a test's "start" and step urls are replaced by --set key=value.
+--publish=public: when every test passed, write public/.well-known/sqiril.json (the folder your site serves as is) from the
+project's .sqiril folder, so Sqiril users' Copilot gets your guide and flows from your live site, marked as checked today.
 
 
 {% endraw %}

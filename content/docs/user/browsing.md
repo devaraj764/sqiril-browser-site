@@ -76,7 +76,16 @@ In the More menu under **More tools**:
 - **Reader view** strips the page to its article text in place; reload or leave the page to get the original back.
 - **Picture in picture** floats a playing video above your other windows.
 - **Translate page with Sqiril Copilot** asks the Copilot to translate the page (needs the Copilot set up).
+- **Watch for changes** (right-click a page) checks a part of the page or the whole page in the background and notifies you when it changes. See [Page watchers]({% link user/copilot.md %}#page-watchers).
 - **Save page to Brain** keeps the page, with a summary, in your [Brain]({% link user/brain-and-flows.md %}).
+
+## Fill in addresses and cards
+
+Add your addresses and cards in **Settings › Browsing › Addresses and cards**. On a form, click an empty field for a name, an address, an email or phone number, or a card number. A small list of what you saved opens under the field; pick one and Sqiril fills the related fields of that form, including state and country dropdowns. Nothing is filled until you pick.
+
+- Fields you already typed in are left as they are.
+- Cards are offered only on secure (https) pages. Type the security code (CVC) yourself: Sqiril never saves it.
+- Login forms show your saved logins instead, and private tabs show neither.
 
 ## Select text for a quick question
 

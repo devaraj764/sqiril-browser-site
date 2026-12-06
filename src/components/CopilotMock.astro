@@ -50,7 +50,7 @@ const scenes: Scene[] = [
     id: 'test', chip: 'Test your app', icon: 'code', tab: 'Mug Shop · localhost', tabHue: 'from-primary to-pink', url: 'localhost:5173/cart', mode: 'Claude Code',
     ask: 'Go through checkout as a new visitor and save it as a test.',
     steps: [['Clicked', '"Add to cart" in "Ceramic Mug"'], ['Clicked', '"Place order"'], ['Checked', 'POST /api/order → 200, once'], ['Checked', 'no console errors']],
-    result: 'Saved tests/checkout.md. It passes, and now runs with no AI: node sqiril-test.mjs tests/',
+    result: 'Saved .sqiril/tests/checkout.md and the checkout flow. It passes, and now runs with no AI: node sqiril-test.mjs',
     page: { kind: 'test', title: 'Mug Shop' },
   },
 ];
@@ -58,33 +58,55 @@ const field = (label: string, value: string, d: number, select = false) => ({ la
 const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada@example.com', 1.1), field('Phone', '+44 20 7946 0958', 1.3), field('Notice period', '1 month', 1.5, true)];
 ---
 <div class="relative" data-hero-mock>
-  <!-- use-case chips -->
-  <div role="tablist" aria-label="What Sqiril can do" class="mb-6 flex flex-wrap justify-center gap-2">
-    {scenes.map((s, i) => (
-      <button type="button" role="tab" data-scene-chip={s.id} aria-selected={i === 0 ? 'true' : 'false'} class="scene-chip inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-sm text-muted-foreground shadow-sm backdrop-blur transition hover:text-foreground">
-        <Icon name={s.icon} class="size-3.5" />{s.chip}
-      </button>
-    ))}
+  <!-- Command-bar intention switcher (Dia / Comet style) -->
+  <div class="mx-auto mb-6 max-w-4xl">
+    <div role="tablist" aria-label="What Sqiril can do" class="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/80 bg-card/75 p-1.5 shadow-sm backdrop-blur-xl">
+      {scenes.map((s, i) => (
+        <button type="button" role="tab" data-scene-chip={s.id} aria-selected={i === 0 ? 'true' : 'false'} class="scene-chip inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/80 hover:text-foreground">
+          <Icon name={s.icon} class="size-3.5" />
+          <span>{s.chip}</span>
+        </button>
+      ))}
+    </div>
   </div>
 
   <div class="pointer-events-none absolute -inset-x-10 -inset-y-12 -z-10 rounded-[3rem] bg-gradient-to-tr from-primary/25 via-pink/15 to-transparent blur-3xl"></div>
   {scenes.map((s, i) => (
-    <div data-scene={s.id} hidden={i !== 0} class="overflow-hidden rounded-2xl border border-border bg-card text-left shadow-2xl shadow-primary/10 ring-1 ring-black/5 dark:ring-white/5">
-      <!-- tabs -->
-      <div class="flex items-center gap-3 border-b border-border bg-muted/60 px-4 pt-2.5">
-        <div class="flex gap-1.5 pb-2.5"><span class="size-3 rounded-full bg-[#ff5f57]"></span><span class="size-3 rounded-full bg-[#febc2e]"></span><span class="size-3 rounded-full bg-[#28c840]"></span></div>
-        <div class="flex min-w-0 items-end gap-1 text-xs">
-          <div class="flex items-center gap-2 truncate rounded-t-lg border border-b-0 border-border bg-card px-3 py-1.5 font-medium"><span class={`size-3 shrink-0 rounded-sm bg-gradient-to-br ${s.tabHue}`}></span>{s.tab}</div>
-          <div class="hidden items-center gap-2 px-3 py-1.5 text-muted-foreground md:flex"><span class="size-3 rounded-sm bg-muted-foreground/30"></span>New tab</div>
-        </div>
+    <div data-scene={s.id} hidden={i !== 0} class="overflow-hidden rounded-[1.5rem] border border-border/80 bg-card text-left shadow-[0_32px_90px_-20px_rgba(0,0,0,0.28)] ring-1 ring-black/5 dark:shadow-[0_32px_100px_-16px_rgba(0,0,0,0.8)] dark:ring-white/10">
+      <!-- Compact top bar (mobile/tablet) -->
+      <div class="flex items-center gap-2 border-b border-border/80 bg-muted/50 px-3.5 py-2 lg:hidden">
+        <div class="flex gap-1.5"><span class="size-2.5 rounded-full bg-[#ff5f57]"></span><span class="size-2.5 rounded-full bg-[#febc2e]"></span><span class="size-2.5 rounded-full bg-[#28c840]"></span></div>
+        <div class="flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-lg border border-border/60 bg-background/80 px-2.5 py-1 font-mono text-[11px] text-muted-foreground"><Icon name="lock" class="size-3 shrink-0 text-emerald-500" /><span class="truncate">{s.url}</span></div>
+        <span class="rounded-md bg-primary/12 px-2 py-1 text-[11px] font-medium text-primary">Copilot</span>
       </div>
-      <!-- toolbar -->
-      <div class="flex items-center gap-2 border-b border-border px-3 py-2">
-        <div class="flex gap-1 text-muted-foreground"><Icon name="chevron" class="size-4 rotate-180" /><Icon name="chevron" class="size-4 opacity-40" /></div>
-        <div class="flex min-w-0 flex-1 items-center gap-2 truncate rounded-lg bg-muted px-3 py-1.5 font-mono text-xs text-muted-foreground"><Icon name="lock" class="size-3 shrink-0" />{s.url}</div>
-        <div class="flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary"><Icon name="sparkles" class="size-3.5" />Copilot</div>
-      </div>
-      <div class="grid sm:grid-cols-[1fr_300px]">
+
+      <!-- Spatial 3-pane AI browser: Left vertical tab rail | Center live page | Right Copilot sidecar -->
+      <div class="grid sm:grid-cols-[1fr_296px] lg:grid-cols-[204px_1fr_308px]">
+        <!-- Left vertical tab & workspace rail (desktop) -->
+        <aside class="hidden flex-col border-r border-border/80 bg-muted/35 p-2.5 lg:flex">
+          <div class="flex items-center justify-between px-1 pb-2.5">
+            <div class="flex gap-1.5"><span class="size-2.5 rounded-full bg-[#ff5f57]"></span><span class="size-2.5 rounded-full bg-[#febc2e]"></span><span class="size-2.5 rounded-full bg-[#28c840]"></span></div>
+            <span class="rounded-md bg-background/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border/70">Work</span>
+          </div>
+          <div class="mb-2.5 flex items-center gap-1.5 rounded-xl border border-border/70 bg-background/90 px-2.5 py-1.5 font-mono text-[10.5px] text-muted-foreground shadow-2xs">
+            <Icon name="lock" class="size-2.5 shrink-0 text-emerald-500" />
+            <span class="truncate">{s.url}</span>
+          </div>
+          <div class="px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Tabs</div>
+          <div class="space-y-1">
+            {scenes.map((t) => (
+              <div class:list={['flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11.5px] transition-colors', t.id === s.id ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border/70' : 'text-muted-foreground']}>
+                <span class={`size-2.5 shrink-0 rounded-sm bg-gradient-to-br ${t.tabHue}`}></span>
+                <span class="truncate">{t.tab.split(' · ')[0]}</span>
+              </div>
+            ))}
+          </div>
+          <div class="mt-auto flex items-center gap-2 rounded-xl border border-border/60 bg-background/60 px-2.5 py-2 text-[11px] text-muted-foreground">
+            <span class="size-1.5 rounded-full bg-emerald-500"></span>
+            <span class="truncate">Local · {s.mode}</span>
+          </div>
+        </aside>
+
         <!-- the page -->
         <div class="site relative min-h-[420px] overflow-hidden bg-white text-[13px] text-[#1f1f1f]">
 
@@ -246,13 +268,15 @@ const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada
         </div>
 
         <!-- the Copilot -->
-        <aside class="hidden flex-col border-l border-border bg-card sm:flex">
-          <div class="flex items-center gap-2 border-b border-border px-4 py-2.5 text-xs">
-            <span class="grid size-5 place-items-center rounded-md bg-gradient-to-br from-primary to-pink text-white"><Icon name="sparkles" class="size-3" /></span>
-            <span class="font-medium">Copilot</span><span class="text-muted-foreground">· {s.mode}</span>
+        <aside class="flex flex-col border-t border-border/80 bg-card sm:border-l sm:border-t-0">
+          <div class="flex items-center gap-2 border-b border-border/80 px-4 py-2.5 text-xs">
+            <span class="grid size-5 place-items-center rounded-md bg-gradient-to-br from-primary to-pink text-white shadow-sm shadow-primary/30"><Icon name="sparkles" class="size-3" /></span>
+            <span class="font-semibold tracking-tight">Copilot</span>
+            <span class="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{s.mode}</span>
+            <span class="ml-auto flex items-center gap-1.5 text-[10px] text-muted-foreground"><span class="size-1.5 rounded-full bg-emerald-500"></span>Ready</span>
           </div>
           <div class="flex-1 space-y-3 p-4 text-xs">
-            <div class="ml-6 rounded-xl rounded-tr-sm bg-primary px-3 py-2 leading-relaxed text-primary-foreground">{s.ask}</div>
+            <div class="ml-6 rounded-2xl rounded-tr-sm bg-primary px-3.5 py-2 leading-relaxed text-primary-foreground shadow-sm shadow-primary/20">{s.ask}</div>
             <ol class="relative space-y-2.5 before:absolute before:bottom-2 before:left-[5px] before:top-2 before:w-px before:bg-border">
               {s.steps.map(([v, w], k) => (
                 <li class="step-in relative flex gap-2.5" style={`animation-delay:${0.4 + k * 0.45}s`}>
@@ -262,14 +286,20 @@ const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada
               ))}
             </ol>
             {s.approve ? (
-              <div class="step-in rounded-xl border border-amber-400/50 bg-amber-400/10 p-3" style={`animation-delay:${0.5 + s.steps.length * 0.45}s`}>
+              <div class="step-in rounded-xl border border-amber-400/50 bg-amber-400/10 p-3 shadow-sm" style={`animation-delay:${0.5 + s.steps.length * 0.45}s`}>
                 <div class="flex items-center gap-1.5 font-medium"><Icon name="shield" class="size-3.5 text-amber-500" />{s.approve}</div>
                 <p class="mt-1 leading-relaxed text-muted-foreground">{s.note}</p>
-                <div class="mt-2.5 flex gap-2"><span class="rounded-md bg-foreground px-2.5 py-1 font-medium text-background">Yes</span><span class="rounded-md border border-border px-2.5 py-1">Not yet</span></div>
+                <div class="mt-2.5 flex gap-2"><span class="rounded-md bg-foreground px-2.5 py-1 font-medium text-background shadow-sm">Yes</span><span class="rounded-md border border-border bg-card px-2.5 py-1">Not yet</span></div>
               </div>
             ) : (
-              <div class="step-in rounded-xl rounded-tl-sm bg-muted px-3 py-2 leading-relaxed" style={`animation-delay:${0.5 + s.steps.length * 0.45}s`}>{s.result}</div>
+              <div class="step-in rounded-xl rounded-tl-sm border border-border/60 bg-muted/60 px-3 py-2 leading-relaxed" style={`animation-delay:${0.5 + s.steps.length * 0.45}s`}>{s.result}</div>
             )}
+          </div>
+          <div class="border-t border-border/80 bg-muted/30 px-3 py-2.5">
+            <div class="flex items-center justify-between rounded-xl border border-border/80 bg-background/80 px-3 py-1.5 text-[11px] text-muted-foreground">
+              <span>Ask anything, or type <kbd class="rounded border border-border bg-muted px-1 font-mono text-[10px]">/</kbd>…</span>
+              <span class="grid size-5 place-items-center rounded-md bg-primary/15 text-primary"><Icon name="arrow" class="size-3 -rotate-90" /></span>
+            </div>
           </div>
         </aside>
       </div>
@@ -279,7 +309,7 @@ const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada
 </div>
 
 <style>
-  .scene-chip[aria-selected='true'] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 16px -6px color-mix(in oklch, var(--primary) 60%, transparent); }
+  .scene-chip[aria-selected='true'] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); box-shadow: 0 8px 20px -6px color-mix(in oklch, var(--primary) 60%, transparent); }
 </style>
 <script>
   const root = document.querySelector<HTMLElement>('[data-hero-mock]');
@@ -287,6 +317,7 @@ const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada
     const chips = [...root.querySelectorAll<HTMLElement>('[data-scene-chip]')];
     const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
     let at = 0;
+    let paused = false;
     const show = (i: number) => {
       at = (i + chips.length) % chips.length;
       const id = chips[at].dataset.sceneChip;
@@ -298,7 +329,9 @@ const formFields = [field('Full name', 'Ada Lovelace', 0.9), field('Email', 'ada
       });
     };
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timer = still ? 0 : window.setInterval(() => show(at + 1), 6500);
+    let timer = still ? 0 : window.setInterval(() => { if (!paused) show(at + 1); }, 6500);
+    root.addEventListener('mouseenter', () => { paused = true; });
+    root.addEventListener('mouseleave', () => { paused = false; });
     chips.forEach((c, k) => c.addEventListener('click', () => { window.clearInterval(timer); timer = 0; show(k); }));
     const asked = chips.findIndex((c) => c.dataset.sceneChip === new URLSearchParams(location.search).get('scene')); // ?scene=sheet links to one use case
     if (asked >= 0) { window.clearInterval(timer); timer = 0; show(asked); }

@@ -50,7 +50,20 @@ For each website Sqiril keeps a folder, `site-knowledge/<host>/`, inside your pr
 | `shortcuts.json` | address templates that open a result directly |
 | `tests/` | UI tests saved for this site (see the [Developer guide]({% link developer/index.md %})) |
 
-Open it in **Settings › Site knowledge**. The page lists the sites; open one to read and edit its guide and flows, rename or delete a flow, forget a single tip, open the folder, or **delete everything Sqiril knows about the site**. An edit that would break the site is refused and the old file is kept; the message names the rule it broke ([Site knowledge rules]({% link contributor/site-knowledge-rules.md %})).
+Open it in **Settings › Site knowledge**. **Add from a project…** adds what a web project's `.sqiril` folder says about its site (its guide and flows), for example the app you build or one whose makers ship that folder ([The project folder]({% link developer/project-folder.md %})). The page lists the sites; open one to read and edit its guide and flows, rename or delete a flow, forget a single tip, open the folder, or **delete everything Sqiril knows about the site**. An edit that would break the site is refused and the old file is kept; the message names the rule it broke ([Site knowledge rules]({% link contributor/site-knowledge-rules.md %})).
+
+A project added this way is remembered: when its `.sqiril` folder changes (a teammate fixed a flow, you pulled), Sqiril picks the change up the next time it starts or you open the page. The site's card shows which project and when.
+
+### Knowledge a website publishes
+
+A website can publish a guide and flows for Sqiril about its own pages, at `https://<site>/.well-known/sqiril.json`. Its makers build that file from their own UI tests, and publish it only when they all pass ([Publish your site's knowledge]({% link developer/project-folder.md %}#publish-it-for-sqiril-users)).
+
+- Sqiril reads it only when the Copilot works on that site, at most once a day, and without your cookies.
+- The Copilot uses it before what it learned itself, and the chat marks those flows *from the site*. A flow the site's tests have not checked for 30 days is marked as possibly out of date.
+- A site only speaks for itself: its file cannot add knowledge for other sites or send the Copilot elsewhere, and its flows are the fixed test sentences, never free instructions.
+- It only says how the site works. It never decides what you want, and the Copilot still asks you before it buys, sends or signs up for anything.
+
+**Settings › Site knowledge › Published by websites** lists the sites whose file was read: their flows, when the site's tests last passed, and a switch to turn one site off (it is then never fetched again) or all of them.
 
 ## Flows
 

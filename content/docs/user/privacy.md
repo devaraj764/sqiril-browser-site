@@ -12,7 +12,7 @@ nav_order: 6
 
 ## Where your data lives
 
-Sqiril keeps everything in one database file, `sqiril.db`, in the app data folder, plus site cookies and storage in Electron's own profile data. Nothing is sent to a Sqiril server. The only network traffic is the websites you visit and the coding agent you chose.
+Sqiril keeps everything in one database file, `sqiril.db`, in the app data folder, plus site cookies and storage in Electron's own profile data. Nothing is sent to a Sqiril server. The only network traffic is the websites you visit, the coding agent you chose, the pages your page watchers check, a site's own guide for Sqiril (`https://<site>/.well-known/sqiril.json`, fetched at most once a day, only for a site the Copilot works on, without your cookies; turn it off on the Site knowledge page), and the update check: a request to GitHub for the list of Sqiril releases, which you can turn off in Settings › Browsing.
 
 | System | Data folder |
 |---|---|
@@ -32,6 +32,17 @@ A private tab uses a separate session that is thrown away: no history, no saved 
 - Passwords are encrypted with your operating system's keyring and decrypted only to fill a page on its **own address** when you pick the login, or to show or copy it in Sqiril's Passwords page.
 - Passwords are **never exported**. On Linux without a real keyring (only an unencrypted fallback), saving is switched off and the Settings page says so.
 - To bring passwords from Chrome, export a CSV from Chrome yourself and import that file.
+
+## Addresses and cards
+
+- Addresses and cards are saved only when you add them in **Settings › Browsing › Addresses and cards**. Sqiril does not collect them from forms you submit.
+- Addresses are stored on your computer as plain text, like your history. A page gets one only when you pick it from the list that opens under a field; before that it sees nothing.
+- A card's number is encrypted with your operating system's keyring and decrypted only when you pick the card on a secure (https) page. Without a real keyring, cards cannot be saved. The security code (CVC) is never saved, and private tabs never get the list.
+- **Clear browsing data › Passwords, addresses and cards** deletes them.
+
+## Problem reports
+
+Sqiril records its own crashes and errors in a file on your computer (`problems.json` in your profile folder) so you can report them. Before anything is saved, your home folder, e-mail addresses, the path and query of web addresses, and long keys or tokens are removed. When a tab crashes, only that a tab crashed is recorded, not which page it was. Errors in the pages you visit are not recorded. Nothing is uploaded: **Report on GitHub** opens an issue you read and submit yourself, or not. See [Settings]({% link user/settings.md %}#problem-reports).
 
 ## Site permissions
 

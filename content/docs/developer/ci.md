@@ -24,7 +24,7 @@ Sqiril tests run with no AI, so CI needs only Sqiril, your app and the markdown 
 |---|---|
 | `0` | all tests passed |
 | `1` | a test failed |
-| `2` | Sqiril is not running |
+| `2` | Sqiril could not be started |
 
 ## Starting Sqiril
 
@@ -38,7 +38,57 @@ Hidden windows drop real key presses and hover, and Sqiril falls back to script 
 
 The connection file appears at `<data>/sqirilbrowser-ci/mcp.json` (`~/.config` on Linux, `~/Library/Application Support` on macOS, `%APPDATA%` on Windows). Wait for it before running tests.
 
-## GitHub Actions (Linux)
+## The ready-made GitHub Action
+
+On a Linux runner, one step installs Sqiril, starts your app, runs the tests and uploads an HTML report:
+
+```yaml
+name: ui-tests
+on: [push, pull_request]
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - uses: devaraj764/sqiril-browser-site@main
+        with:
+          tests: .sqiril/tests
+          version: 0.2.2-beta              # pin it; "latest" takes the newest release
+          start: npm run dev -- --port 5173
+          wait-for: http://localhost:5173
+```
+
+| Input | Default | What it does |
+|---|---|---|
+| `tests` | the project's `.sqiril/tests` | A folder or one test file |
+| `version` | `latest` | The Sqiril version to install |
+| `start` | | A command that starts your app in the background |
+| `wait-for` | | An address to wait for (up to 2 minutes) before testing |
+| `window` | `hidden` | `visible` for visual checks (`to look like`) and real key presses |
+| `args` | | More arguments for the runner, such as `--lenient port=5173` |
+| `report` | `sqiril-report.html` | The HTML report |
+| `junit` | `sqiril-results.xml` | JUnit results, for test-result viewers |
+| `upload` | `true` | Upload the report, the JUnit file and failure screenshots as the artifact `sqiril-report` |
+| `publish` | | The folder your site serves as is, such as `public`. When every test passes, `<folder>/.well-known/sqiril.json` is written for Sqiril users ([Publish your site's knowledge]({% link developer/project-folder.md %}#publish-it-for-sqiril-users)); deploy it in a later step of the same job |
+
+The job fails when a test fails. The report shows every test with its steps; a failed test is opened, with the screenshot, the last requests and the console messages. To do it by hand, or on macOS and Windows, use the steps below.
+
+## Reports
+
+`sqiril-test.mjs` writes reports when you ask for them, on any system:
+
+```sh
+node sqiril-test.mjs --quit --report=report.html --junit=results.xml
+```
+
+- `--report=file.html`: one self-contained page (screenshots included) with every test, its steps and timings. A failed test also shows the page's last requests (faked ones marked) and its console errors and warnings.
+- `--update-screens`: accept changed pictures of visual checks as the new baselines (see [Looks the same](sentence-reference.md#looks-the-same-visual-checks)). Visual checks need a visible window, so start Sqiril with `--dev` under `xvfb-run` for them, not `--headless`.
+- `--junit=file.xml`: JUnit XML, which GitHub (through a test-report action), GitLab (`artifacts: reports: junit:`) and Jenkins show as test results.
+
+## GitHub Actions by hand (Linux)
 
 ```yaml
 name: ui-tests
@@ -66,7 +116,7 @@ jobs:
           for i in $(seq 1 60); do [ -f ~/.config/sqirilbrowser-ci/mcp.json ] && break; sleep 1; done
 
       - name: Run the UI tests
-        run: node sqiril-test.mjs tests/ --profile=ci --quit
+        run: node sqiril-test.mjs --profile=ci --quit
 ```
 
 `sqiril-test.mjs` is the runner. Download it once from the [Download page](https://devaraj764.github.io/sqiril-browser-site/download/) and commit it at the root of your repo: it is one file, needs Node 22 and no packages, and talks to Sqiril over its local connection.
@@ -95,7 +145,7 @@ ui-tests:
     - npm ci && (npm run dev -- --port 5173 &) && npx wait-on http://localhost:5173
     - (xvfb-run -a sqiril --headless --profile=ci &) 
     - for i in $(seq 1 60); do [ -f ~/.config/sqirilbrowser-ci/mcp.json ] && break; sleep 1; done
-    - node sqiril-test.mjs tests/ --profile=ci --quit
+    - node sqiril-test.mjs --profile=ci --quit
 ```
 
 The image needs the libraries Electron requires (`xvfb`, GTK and NSS libraries); on Debian-based images install `xvfb libgtk-3-0 libnss3 libasound2`.

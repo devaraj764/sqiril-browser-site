@@ -40,11 +40,31 @@ Start-up, privacy, passwords and site permissions.
 | Show the bookmarks bar | off | A row of bookmarks under the toolbar |
 | Block ads and trackers | on | Blocks requests to a built-in list of ad and tracking hosts |
 | Offer to save passwords | on | Ask to save a login when you submit a form |
+| Addresses and cards | | Saved addresses and payment cards to fill checkout forms; see [Browsing]({% link user/browsing.md %}#fill-in-addresses-and-cards) |
 | Show the Sqiril bar when I select text | on | Ask, Explain, Summarize, Translate on selected text |
 | Learn from chats | on | Update the Brain, tips and flows after tasks |
 | Remember pages | off | Save pages you read to the Brain automatically |
 | Default browser | | Make Sqiril the app that opens web links |
+| Check for updates automatically | on | Looks for a new version at start and every 6 hours; installs only when you click |
+| Tell me when Sqiril crashes | off | A notification after a crash, so you can [report it](#problem-reports) |
 | Site permissions | | See and reset what each site is allowed to use |
+
+### Updates
+
+Settings › Browsing shows your version and **Check now**. When a newer version is out, an **Update** button appears in the toolbar too. It downloads the installer for your system from the site's releases and checks it against the checksum GitHub lists. What happens next depends on how you installed Sqiril:
+
+- **Windows:** **Restart to update** installs the new version and starts it.
+- **AppImage:** **Restart to update** replaces the AppImage file and starts the new one.
+- **.deb:** **Install** opens the package in your software installer. You can also run the `sudo apt install` command that Settings shows.
+- **macOS:** **Install** opens the disk image. Drag Sqiril Browser into Applications, replacing the old one, then reopen it.
+
+Pre-release versions (such as `0.2.1-beta`) are offered only if you already run a pre-release.
+
+### Problem reports
+
+Sqiril keeps a short list of its own crashes and errors on your computer: the last 20, with repeats counted. **Show** lists them and the bin clears them. Nothing is sent anywhere by itself.
+
+To report a problem, add a note about what you were doing and press **Report on GitHub** (or More menu › **Report a problem…**). It opens a new GitHub issue in a tab, filled in with your note, your Sqiril version and system, and the recorded problems. Read it, change anything, and submit it if you are happy with it; you need a GitHub account. Turn on **Tell me when Sqiril crashes** to get a notification after a crash, at most one every 10 minutes.
 
 ## Profiles
 
@@ -56,7 +76,7 @@ Add an unpacked extension (a folder with `manifest.json`), remove one, or hide i
 
 ## Site knowledge
 
-What the Copilot knows about each website: guides, flows and shortcuts. Open a site to read, edit or delete them. See [Brain, flows and site knowledge]({% link user/brain-and-flows.md %}).
+What the Copilot knows about each website: guides, flows and shortcuts. Open a site to read, edit or delete them. **Published by websites** lists the guides sites publish about themselves, with a switch for all of them and one per site. See [Brain, flows and site knowledge]({% link user/brain-and-flows.md %}).
 
 ## Import and export
 
@@ -81,5 +101,6 @@ It is a command-line flag. See [Getting started]({% link getting-started.md %}).
 | `--dev` or `--mcp` | Development mode: amber badge, Copilot sheet closed, MCP server on, narrowed tool list |
 | `--headless` | Development mode with no window (for CI) |
 | `--profile=name` | Use or create the profile `name` |
+| `--connect[=agent]` | Register Sqiril with the coding agents on this computer (or one: `claude-code`, `codex`, `antigravity`, `opencode`) and exit. The agent then starts Sqiril by itself, hidden, in the `dev` profile |
 
 Settings are stored in your profile's database. The connection token is stored but never shown in the UI.

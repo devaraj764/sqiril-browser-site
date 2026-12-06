@@ -10,6 +10,10 @@ nav_order: 8
 1. TOC
 {:toc}
 
+## Reporting a problem
+
+More menu › **Report a problem…** opens Settings › Browsing › Problem reports. There you can see the crashes and errors Sqiril recorded and open a prefilled GitHub issue to send them, with a note about what went wrong. See [Problem reports]({% link user/settings.md %}#problem-reports).
+
 ## The Copilot says the agent is not found
 
 The provider cards in **Settings › Sqiril Copilot** show whether each command (`claude`, `codex`, `agy`, `opencode`) was found, with its version. Install it, sign in to it in a terminal once, and reopen Settings. On Windows, npm-installed commands are `.cmd` wrappers; Sqiril finds them through your `PATH`, so make sure the folder npm installs into is on it.

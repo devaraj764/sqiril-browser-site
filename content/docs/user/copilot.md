@@ -43,6 +43,7 @@ Things that work well:
 - **Stop** cancels the run, and any question it was waiting on.
 - If it needs a decision only you can make, it **asks you in the chat** (with short options when it can). Answer there.
 - Anything with side effects asks first (see [Approvals](#approvals-it-asks-before-it-acts)).
+- **Keep browsing.** A task stays in the tab it started in, marked with a sparkle in the tab strip, so you can switch to other tabs while it works. Tabs it opens stay behind the one you are looking at. If you are in another tab or another app when it finishes, or when it needs an answer or an approval, you get a notification; click it to go to its tab. It brings its tab to the front only to take a screenshot, because a tab that is behind another cannot be captured.
 
 ### What it can do
 
@@ -95,6 +96,12 @@ When Sqiril knows a site it also lists that site's saved **flows** in this menu;
 ## Scheduled tasks
 
 Ask for something regularly (*"check this every day"*). Sqiril **never starts a task silently**: when one is due it reminds you, and you start it with one click, because the Copilot works in the tab you are looking at. Scheduled tasks are listed in the Brain, where you can delete them.
+
+## Page watchers
+
+Ask *"tell me when this price drops below 2,000"*, *"when this is back in stock"* or *"when this page changes"*. The Copilot picks the part of the page that shows it and asks you to approve the watcher. After that, no AI is involved: Sqiril opens the page in the background on the schedule you chose (every 15 minutes, hourly, every 6 hours or daily), reads that part, and shows a notification when the condition becomes true. It notifies once each time the condition becomes true, not on every check. You can also right-click any page › **Watch for changes** › **This part of the page** or **The whole page**.
+
+Watchers use your normal sign-ins, so pages you are logged in to work. A watcher on the whole page ignores changes that are only numbers (clocks, "5 min ago", view counts). To follow a price, watch the price itself. Watchers are listed in the Brain, under **Scheduled**: change how often, check now, or remove one. Private tabs cannot be watched.
 
 ## Resuming a flow
 

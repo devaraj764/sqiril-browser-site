@@ -28,8 +28,10 @@ start: http://localhost:5173/
 |---|---|
 | `# Title` | Required. Names the test and the saved file. |
 | `start: <url>` | Optional. The page opened first. May contain `{name}` placeholders. |
+| `device: <screen>` | Optional. `phone` (390×844), `tablet` (820×1180) or `desktop` (1366×768), with an optional size (`phone 360x740`), or just a size (`1280x720`, a desktop). Phone and tablet get touch, a mobile user agent and mobile layout, and clicks arrive as taps. The page is loaded again as that device before step 1, and the tab goes back to normal afterwards. |
 | `1. …`, `2. …` | One numbered step per line. At most **60 steps** per test; split bigger ones. |
 | `> …` | A comment, ignored. `##` headings are ignored too. |
+| `---` front matter | Optional, at the very top (flows have one with `description:` and `inputs:`); ignored by tests. |
 | Anything else | An error: `line N: expected a numbered step (…)`. |
 
 A trailing full stop on a step is ignored. Sentences are not case sensitive.
@@ -122,6 +124,33 @@ Screenshot "checkout"
 
 Saves a PNG to `Pictures/Sqiril Browser`. In a hidden window no picture can be taken; the step does not fail and a note says so.
 
+### Do flow
+
+```
+Do flow "checkout"
+Do flow "checkout" with product "Tea Pot" and email "a@b.c"
+```
+
+Runs the steps of `.sqiril/flows/checkout.md` here, with each `{input}` of the flow filled in from `with name "value"` (separate several with `and` or a comma). A flow's `start:` becomes a `Go to` step. A missing or unknown input, or a flow that does not exist, is an error that names it. See [The project folder]({% link developer/project-folder.md %}).
+
+### When (fake a response)
+
+```markdown
+1. When GET /api/user returns 500
+2. When POST /api/order returns 201 with {"id": 7}
+3. When a request to /api/news returns 200 with "Plain text body"
+4. When GET /api/search takes 3 seconds
+5. When DELETE /api/item fails
+```
+
+Fakes the server's answer for every request whose address contains that text (and that method, unless you say `a request to`), from this step to the end of the test. Use it to test error messages, empty states, loading states and offline handling without changing the server.
+
+- `returns <status>` answers with that status. `with {...}` sends JSON (it must be valid JSON), and `with "..."` sends plain text. With neither, the body is empty.
+- `fails` makes the request fail as if the network were down.
+- `takes N seconds` lets the real request through, N seconds late (at most 30).
+- When two rules match a request, the later one wins.
+- A faked request still counts in `Expect GET … returns …`, and a faked error status does not fail `Expect no failed requests`.
+
 ## Checks (Expect)
 
 A check retries until it holds or five seconds pass, because pages update after a click. The exceptions are the console, warning and failed-request checks, which judge what has happened so far.
@@ -151,6 +180,28 @@ A check retries until it holds or five seconds pass, because pages update after 
 | `Expect GET /api/items returns 200 3 times` | exactly three |
 
 The request form is `[METHOD] <address part> [returns <status>] [once | never | N times]`. The method is `GET`, `POST`, `PUT`, `PATCH`, `DELETE` or `HEAD`. The address is matched as "contains". With a count, Sqiril waits a moment (300 ms) after reaching it so that a second, unwanted copy has time to show up before it calls the count right. A count above the expected one fails at once.
+
+### Looks the same (visual checks)
+
+| Sentence | Passes when |
+|---|---|
+| `Expect the page to look like "home"` | the visible page matches the saved picture `home` |
+| `Expect "Mug shop" to look like "header"` | that part of the page matches the saved picture `header` |
+| `Expect button "Buy" to look like "buy" within 2%` | up to 2% of its pixels may differ (the default allows 0.1%) |
+
+The part is found like any target, and plain text (a header, a card title) works too. The first run has no picture to compare with, so it saves one as the baseline and passes. Later runs compare pixel by pixel and fail when too many pixels changed, naming how many.
+
+- **A fixed screen.** A test with visual checks always runs at 1280×800 (or on its `device:`), so pictures match whatever the window size and whether the Copilot panel is open. Pictures are compared in CSS pixels, so a baseline made on a high-DPI laptop matches one made in CI.
+- **A visible window.** Pictures can only be taken in a visible window: run Sqiril with `--dev` (under `xvfb-run` on a Linux server), not `--headless`. In a hidden window the check fails at once and says so.
+- **Where the pictures live.** With `sqiril-test.mjs`, baselines are files in `__screens__/<test file name>/<name>.png` next to your tests; commit them. A changed picture is written beside its baseline as `<name>.actual.png` and `<name>.diff.png` (changed pixels in red), and the `--report` page shows all three. Run with `--update-screens` to accept the changes: those checks pass and their pictures become the new baselines. When an agent runs a test through MCP, the baselines are kept in Sqiril's data folder.
+
+### Accessibility
+
+| Sentence | Passes when |
+|---|---|
+| `Expect no accessibility errors` | the page, as it is at that step, has no serious or critical accessibility problems |
+
+The check runs [axe-core](https://github.com/dequelabs/axe-core), the same rules browser audits use, on the page's main document (not inside frames). It counts serious and critical problems only: buttons and links with no name, form fields with no label, images with no alt text, text with too little contrast, a missing `lang`, broken ARIA. A failure names each rule, how many elements break it, and the first ones' selectors. Put it after the steps that open menus or dialogs, so they are checked too. axe runs apart from the page's own scripts and leaves nothing behind.
 
 ### Storage and cookies
 
@@ -188,7 +239,8 @@ Put text in double quotes. To include a quote inside, escape it with a backslash
 | `The test needs a title: a first line like "# Buy a mug".` | no `# Title` line |
 | `The test has no steps` | no numbered lines |
 | `line N: I do not understand "…". The sentences I know are: …` | the line matches no sentence |
-| `line N: expected a numbered step ("1. Click ..."), "start: <url>", a "# Title" or a "> note", got "…"` | a stray line |
+| `line N: expected a numbered step ("1. Click ..."), "start: <url>", "device: phone", a "# Title" or a "> note", got "…"` | a stray line |
+| `line N: device must be phone, tablet or desktop, …` | an unknown device or a size outside 200 to 3840 pixels |
 | `At most 60 steps; split it into smaller tests.` | too many steps |
 
 ## The JSON behind it

@@ -13,11 +13,23 @@ const paint = (md: string) => md.split('\n').map((line) => {
   if (line.startsWith('# ')) return `<span class="text-white font-semibold">${esc(line)}</span>`;
   if (line.startsWith('>')) return `<span class="text-neutral-500 italic">${esc(line)}</span>`;
   if (line.startsWith('start:')) return `<span class="text-sky-300">start:</span>${esc(line.slice(6))}`;
+  if (line === '---') return `<span class="text-neutral-500">---</span>`;
+  const fm = /^(description|inputs):(.*)$/.exec(line);
+  if (fm) return `<span class="text-sky-300">${fm[1]}:</span>${esc(fm[2])}`;
   const m = /^(\d+\.)\s+(\S+(?: as a new visitor| for| over| to| the| no)?)(.*)$/.exec(line);
   if (!m) return esc(line);
   const rest = esc(m[3]).replace(/"([^"]*)"/g, '<span class="text-amber-300">"$1"</span>');
   return `<span class="text-neutral-500">${m[1]}</span> <span class="text-indigo-300">${esc(m[2])}</span>${rest}`;
 }).join('\n');
+
+const flowSample = `---
+description: Buy one product as a guest
+inputs: product, email
+---
+1. Click button "Add to cart" in "{product}"
+2. Click link "Cart"
+3. Type "{email}" into "Email"
+4. Click button "Place order"`;
 
 const sample = `# Checkout
 start: http://localhost:{port}/
@@ -25,19 +37,17 @@ start: http://localhost:{port}/
 > A new visitor buys one mug.
 
 1. Start as a new visitor
-2. Click button "Add to cart" in "Ceramic Mug"
-3. Click link "Cart"
-4. Type "dev@example.com" into "Email"
-5. Click button "Place order"
-6. Expect the text "Thank you!"
-7. Expect POST /api/order returns 200 once
-8. Expect no console errors`;
+2. Do flow "checkout" with product "Ceramic Mug" and email "me@x.io"
+3. Expect the text "Thank you, me@x.io!"
+4. Expect POST /api/order returns 200 once
+5. Expect no console errors`;
 
 const anatomy = [
   { k: '# Checkout', t: 'The title', d: 'Names the test in reports. One test per file.' },
   { k: 'start:', t: 'Where it begins', d: 'The first page. {port} and other placeholders come from the command line.' },
   { k: '> …', t: 'Comments', d: 'Notes for the next reader. Ignored when the test runs.' },
   { k: '1. Click …', t: 'Steps', d: 'One numbered sentence each, naming things the way a person reads the screen.' },
+  { k: 'Do flow …', t: 'Flows', d: 'Steps several tests share, kept once in .sqiril/flows with {inputs} for what changes.' },
   { k: 'Expect …', t: 'Checks', d: 'What must be true: the page, the requests it sent, the console, cookies and storage.' },
 ];
 
@@ -58,25 +68,25 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: ./ci/install-sqiril.sh        # the AppImage or .deb from the Download page
-      - run: npm run dev -- --port 5173 & npx wait-on http://localhost:5173
-      - run: |
-          xvfb-run -a sqiril --headless --profile=ci &
-          until [ -f ~/.config/sqirilbrowser-ci/mcp.json ]; do sleep 1; done
-      - run: npm run test:ui -- --profile=ci --quit`;
+      - uses: devaraj764/sqiril-browser-site@main
+        with:
+          start: npm run dev -- --port 5173
+          wait-for: http://localhost:5173
+          args: port=5173
+          # publish: public               # step 7: publish when every test passes`;
 ---
 <Site title="Test your web app with Sqiril Browser" description="How to add Sqiril tests to your own project: a markdown test file, one runner script, your agent writes the first draft, and CI runs it with no AI.">
   <!-- Hero -->
   <section class="relative overflow-hidden">
     <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
-    <div class="pointer-events-none absolute left-1/2 top-[-14rem] -z-10 h-[30rem] w-[50rem] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px]"></div>
+    <div class="pointer-events-none absolute left-1/2 top-[-14rem] -z-10 h-[30rem] w-[54rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/25 via-pink/15 to-transparent blur-[125px]"></div>
     <div class="mx-auto max-w-6xl px-5 pb-14 pt-16 text-center sm:pt-24">
-      <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground backdrop-blur"><Icon name="code" class="size-3.5 text-primary" /> For web developers</span>
-      <h1 class="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Add Sqiril tests to <span class="text-gradient">your project</span></h1>
-      <p class="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">A test is a markdown file in your repo, written in plain sentences. Your coding agent writes the first draft by using your app in Sqiril. After that, one small script runs it, on your machine or in CI, with no AI.</p>
+      <span class="glass-pill inline-flex items-center gap-2 rounded-full border border-border/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm"><Icon name="code" class="size-3.5 text-primary" /> For web developers</span>
+      <h1 class="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-[-0.035em] sm:text-6xl">Add Sqiril tests to <span class="text-gradient">your project</span></h1>
+      <p class="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">A test is a markdown file in your repo, written in plain sentences. Your coding agent writes the first draft by using your app in Sqiril. After that, one small script runs it, on your machine or in CI, with no AI. And the flows your tests use can teach every Sqiril user's Copilot your live site.</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="#setup" class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-medium text-primary-foreground shadow-lg shadow-primary/30 transition hover:brightness-110">Set it up in 5 minutes <Icon name="arrow" class="size-4" /></a>
-        <a href={u('developer/sentence-reference/')} class="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-5 font-medium transition hover:bg-muted"><Icon name="book" class="size-4" /> Sentence reference</a>
+        <a href="#setup" class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-medium text-primary-foreground shadow-lg shadow-primary/30 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 hover:brightness-110">Set it up in 5 minutes <Icon name="arrow" class="size-4" /></a>
+        <a href={u('developer/sentence-reference/')} class="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card/80 px-5 font-medium shadow-sm backdrop-blur transition-all hover:-translate-y-0.5 hover:bg-muted"><Icon name="book" class="size-4" /> Sentence reference</a>
       </div>
     </div>
   </section>
@@ -87,26 +97,31 @@ jobs:
       <div class="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">What you add to your project</h2>
         <pre class="mt-4 font-mono text-[13px] leading-7"><span class="text-muted-foreground">my-app/</span>
-├─ src/                <span class="text-muted-foreground"># your app, unchanged</span>
-├─ <span class="font-semibold text-primary">tests/</span>
-│  ├─ <span class="text-foreground">checkout.md</span>      <span class="text-muted-foreground"># one test per file</span>
-│  └─ <span class="text-foreground">login.md</span>
-├─ <span class="font-semibold text-primary">sqiril-test.mjs</span>    <span class="text-muted-foreground"># the runner, one file</span>
+├─ src/                  <span class="text-muted-foreground"># your app, unchanged</span>
+├─ <span class="font-semibold text-primary">.sqiril/</span>
+│  ├─ <span class="text-foreground">site.json</span>          <span class="text-muted-foreground"># dev and live addresses</span>
+│  ├─ <span class="text-foreground">GUIDE.md</span>           <span class="text-muted-foreground"># how the app works</span>
+│  ├─ <span class="text-foreground">flows/checkout.md</span>  <span class="text-muted-foreground"># one task, with {'{inputs}'}</span>
+│  └─ <span class="text-foreground">tests/checkout.md</span>  <span class="text-muted-foreground"># one test per file</span>
+├─ <span class="font-semibold text-primary">sqiril-test.mjs</span>      <span class="text-muted-foreground"># the runner, one file</span>
 └─ package.json</pre>
-        <div class="mt-4 rounded-xl bg-muted/60 p-4 font-mono text-[12.5px] leading-6"><span class="text-muted-foreground">"scripts": {'{'}</span><br />&nbsp;&nbsp;<span class="text-primary">"test:ui"</span>: "node sqiril-test.mjs tests/ port=5173"<br /><span class="text-muted-foreground">{'}'}</span></div>
+        <div class="mt-4 rounded-xl bg-muted/60 p-4 font-mono text-[12.5px] leading-6"><span class="text-muted-foreground">"scripts": {'{'}</span><br />&nbsp;&nbsp;<span class="text-primary">"test:ui"</span>: "node sqiril-test.mjs port=5173"<br /><span class="text-muted-foreground">{'}'}</span></div>
         <ul class="mt-5 space-y-2.5 text-sm text-muted-foreground">
           <li class="flex gap-3"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" />No package to install, no test framework, no change to your app's code.</li>
           <li class="flex gap-3"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" />Tests name buttons and fields by their text, so they survive refactors that keep the screen the same.</li>
+          <li class="flex gap-3"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span>Your agent writes the <code class="font-mono text-[13px]">.sqiril</code> folder while it tests; you review it like code.</span></li>
           <li class="flex gap-3"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" />Works with any stack that runs in a browser: React, Vue, Svelte, plain HTML, server-rendered.</li>
         </ul>
       </div>
       <div class="overflow-hidden rounded-2xl border border-white/10 bg-[oklch(0.17_0_0)] shadow-2xl shadow-black/20">
-        <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-neutral-400"><Icon name="file" class="size-3.5" /> tests/checkout.md</div>
+        <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-neutral-400"><Icon name="file" class="size-3.5" /> .sqiril/flows/checkout.md</div>
+        <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-7 text-neutral-300"><code set:html={paint(flowSample)} /></pre>
+        <div class="flex items-center gap-2 border-y border-white/10 px-4 py-2.5 text-xs text-neutral-400"><Icon name="file" class="size-3.5" /> .sqiril/tests/checkout.md</div>
         <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-7 text-neutral-300"><code set:html={paint(sample)} /></pre>
       </div>
     </div>
 
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {anatomy.map((a) => (
         <div class="rounded-xl border border-border bg-card p-4">
           <code class="rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-xs text-primary">{a.k}</code>
@@ -133,48 +148,44 @@ jobs:
 
         <li class="relative">
           <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-border bg-background font-mono text-sm sm:-left-[53px]">2</span>
+          <h3 class="text-lg font-semibold">Connect your coding agent, once</h3>
+          <p class="mt-1.5 text-muted-foreground">This registers Sqiril with every coding agent it finds (Claude Code, Codex, Antigravity, OpenCode) and teaches it the test format. <span class="font-medium text-foreground">Settings › Sqiril Copilot</span> has the same as buttons. After this you never start Sqiril yourself: the agent starts it hidden, in its own <code class="font-mono text-sm">dev</code> profile, when it needs a browser.</p>
+          <div class="mt-4 rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] p-4 font-mono text-[13px] leading-7 text-neutral-300"><span class="text-neutral-500">$</span> sqiril --connect</div>
+        </li>
+
+        <li class="relative">
+          <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-border bg-background font-mono text-sm sm:-left-[53px]">3</span>
           <h3 class="text-lg font-semibold">Add the runner to your project</h3>
           <p class="mt-1.5 text-muted-foreground">One file, Node 22, nothing else to install. Put it at the root of your repo and add a script for it.</p>
           <div class="relative mt-4 overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] font-mono text-[13px] leading-7 text-neutral-300">
             <button type="button" data-copy class="absolute right-2 top-2 grid size-8 place-items-center rounded-lg text-neutral-500 transition hover:bg-white/10 hover:text-neutral-200" aria-label="Copy"><Icon name="copy" class="size-4" /></button>
             <pre class="overflow-x-auto p-4"><code data-copy-text><span class="text-neutral-500">$</span> curl -fsSLO {runnerUrl}
-<span class="text-neutral-500">$</span> npm pkg set scripts.test:ui="node sqiril-test.mjs tests/ port=5173"
-<span class="text-neutral-500">$</span> mkdir tests</code></pre>
+<span class="text-neutral-500">$</span> npm pkg set scripts.test:ui="node sqiril-test.mjs port=5173"</code></pre>
           </div>
           <a href={u('sqiril-test.mjs')} download class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline underline-offset-4"><Icon name="download" class="size-4" /> Or download sqiril-test.mjs</a>
         </li>
 
         <li class="relative">
-          <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-border bg-background font-mono text-sm sm:-left-[53px]">3</span>
-          <h3 class="text-lg font-semibold">Start your app, then Sqiril in development mode</h3>
-          <p class="mt-1.5 text-muted-foreground">Development mode lets your agent and the runner drive the browser. A profile keeps test cookies apart from your own browsing.</p>
-          <div class="mt-4 grid gap-3 sm:grid-cols-2">
-            <div class="rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] p-4 font-mono text-[13px] leading-6 text-neutral-300"><div class="mb-1 font-sans text-xs text-neutral-500">Terminal 1</div><span class="text-neutral-500">$</span> npm run dev</div>
-            <div class="rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] p-4 font-mono text-[13px] leading-6 text-neutral-300"><div class="mb-1 font-sans text-xs text-neutral-500">Terminal 2</div><span class="text-neutral-500">$</span> sqiril --dev --profile=work</div>
-          </div>
-        </li>
-
-        <li class="relative">
           <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-primary bg-primary font-mono text-sm text-primary-foreground sm:-left-[53px]">4</span>
-          <h3 class="text-lg font-semibold">Write the test</h3>
-          <p class="mt-1.5 text-muted-foreground">Let your agent write it by using the app, or write it yourself. Either way you get the same kind of file.</p>
+          <h3 class="text-lg font-semibold">Start your app and write the test</h3>
+          <p class="mt-1.5 text-muted-foreground">Run your dev server as usual (<code class="font-mono text-sm">npm run dev</code>). Then let your agent write the test by using the app, or write it yourself. Either way you get the same kind of file.</p>
           <div data-tabs class="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <div class="flex gap-1 border-b border-border p-1.5 text-sm">
               <button type="button" data-tab="agent" class="tab inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-medium"><Icon name="sparkles" class="size-4" /> Ask your agent</button>
               <button type="button" data-tab="hand" class="tab inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-medium"><Icon name="code" class="size-4" /> Write it by hand</button>
             </div>
             <div data-panel="agent" class="p-5">
-              <p class="text-sm text-muted-foreground">In Sqiril, open <span class="font-medium text-foreground">Settings</span> and register it with Claude Code, Codex, Antigravity or OpenCode (or any MCP client). Then, in your project folder, ask:</p>
-              <blockquote class="mt-4 rounded-xl border-l-4 border-primary bg-primary/5 p-4 text-[15px]">Open http://localhost:5173, go through checkout as a new visitor, and write a Sqiril test for it. Check the order request and the console, run it, and save it to <code class="font-mono text-sm">tests/checkout.md</code>.</blockquote>
-              <p class="mt-4 text-sm text-muted-foreground">You watch it click through your app in Sqiril. It records what it did as steps, adds the <code class="font-mono text-xs">Expect</code> lines, runs the test and saves the file. <a href={u('developer/agents/#prompts-that-work')} class="font-medium text-primary hover:underline underline-offset-4">Prompts that work</a></p>
+              <p class="text-sm text-muted-foreground">In your agent, in your project folder, ask:</p>
+              <blockquote class="mt-4 rounded-xl border-l-4 border-primary bg-primary/5 p-4 text-[15px]">Open http://localhost:5173, go through checkout as a new visitor, and write a Sqiril test for it. Check the order request and the console, run it, and save it.</blockquote>
+              <p class="mt-4 text-sm text-muted-foreground">Say <em>"show me the browser"</em> to watch it click through your app. It records what it did as steps, saves the reusable part (the checkout) as a flow, adds the <code class="font-mono text-xs">Expect</code> lines, runs the test and saves both into <code class="font-mono text-xs">.sqiril</code>. Already have long tests? Ask it to turn their steps into flows. <a href={u('developer/agents/#prompts-that-work')} class="font-medium text-primary hover:underline underline-offset-4">Prompts that work</a></p>
             </div>
             <div data-panel="hand" hidden class="p-5">
-              <p class="text-sm text-muted-foreground">Create <code class="font-mono text-xs">tests/login.md</code>. Name things the way they read on screen; a line Sqiril does not understand fails with its line number.</p>
+              <p class="text-sm text-muted-foreground">Create <code class="font-mono text-xs">.sqiril/tests/login.md</code>. Name things the way they read on screen; a line Sqiril does not understand fails with its line number.</p>
               <pre class="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] p-4 font-mono text-[13px] leading-7 text-neutral-300"><code set:html={paint(`# Login sets a safe session cookie
 start: http://localhost:{port}/login
 
 1. Start as a new visitor
-2. Type "dev@example.com" into "Email"
+2. Type "me@x.io" into "Email"
 3. Type "correct horse" into "Password" and press Enter
 4. Expect the URL to contain "/dashboard"
 5. Expect cookie "session" secure http only same site lax
@@ -186,9 +197,9 @@ start: http://localhost:{port}/login
         <li class="relative">
           <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-border bg-background font-mono text-sm sm:-left-[53px]">5</span>
           <h3 class="text-lg font-semibold">Run it, with no AI</h3>
-          <p class="mt-1.5 text-muted-foreground">Every file in <code class="font-mono text-sm">tests/</code> runs in the open Sqiril window. Add <code class="font-mono text-sm">--slow</code> to watch each step. A failure says which step, why, and where.</p>
+          <p class="mt-1.5 text-muted-foreground">Every test in <code class="font-mono text-sm">.sqiril/tests</code> runs, with its flows. If Sqiril is not running, the runner starts it hidden and closes it afterwards. Add <code class="font-mono text-sm">--slow</code> to watch each step. A failure says which step, why, and where.</p>
           <div class="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] font-mono text-[13px] leading-7 text-neutral-300">
-            <pre class="overflow-x-auto p-4"><span class="text-neutral-500">$</span> npm run test:ui -- --profile=work
+            <pre class="overflow-x-auto p-4"><span class="text-neutral-500">$</span> npm run test:ui
 <span class="text-red-400">FAIL</span> Checkout <span class="text-neutral-500">(5240 ms, 4 steps run)</span>
   <span class="text-amber-300">possible cause: the page logged an error: TypeError: items is undefined</span>
   <span class="text-emerald-400">✓</span> 1. reset_site <span class="text-neutral-500">(210 ms)</span>
@@ -216,12 +227,31 @@ start: http://localhost:{port}/login
         <li class="relative">
           <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-border bg-background font-mono text-sm sm:-left-[53px]">6</span>
           <h3 class="text-lg font-semibold">Commit it, and run it in CI</h3>
-          <p class="mt-1.5 text-muted-foreground">The test is now part of your repo like any other. In CI, Sqiril runs headless and the job fails when a test does.</p>
+          <p class="mt-1.5 text-muted-foreground">Commit the <code class="font-mono text-sm">.sqiril</code> folder like any other code. In CI, the ready-made GitHub Action installs Sqiril, starts your app, runs the tests headless and uploads an HTML report; the job fails when a test does.</p>
           <div class="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0_0)]">
             <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-neutral-400"><Icon name="github" class="size-3.5" /> .github/workflows/ui-tests.yml</div>
             <pre class="overflow-x-auto p-4 font-mono text-[12.5px] leading-6 text-neutral-300">{ci}</pre>
           </div>
           <a href={u('developer/ci/')} class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4">macOS, Windows and GitLab runners <Icon name="arrow" class="size-3.5" /></a>
+        </li>
+
+        <li class="relative">
+          <span class="absolute -left-[45px] grid size-8 place-items-center rounded-full border border-border bg-background font-mono text-sm sm:-left-[53px]">7</span>
+          <h3 class="text-lg font-semibold">Publish it for Sqiril users <span class="ml-1 align-middle text-xs font-normal text-muted-foreground">optional</span></h3>
+          <p class="mt-1.5 text-muted-foreground">Add your live address to <code class="font-mono text-sm">.sqiril/site.json</code>. Your passing tests prove how your site works. Publish the flows they use, and every Sqiril user's Copilot knows how to sign up, search or check out on your live site, marked as coming from you.</p>
+          <div class="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0_0)] font-mono text-[13px] leading-7 text-neutral-300">
+            <pre class="overflow-x-auto p-4"><span class="text-neutral-500">$</span> node sqiril-test.mjs --publish=public
+<span class="text-emerald-400">PASS</span> Checkout <span class="text-neutral-500">(1320 ms, 8 steps run)</span>
+<span class="text-neutral-400">all 1 test(s) passed</span>
+Published 1 flow(s) and the guide to ~/shop/public/.well-known/sqiril.json
+<span class="text-neutral-500">Deploy it, and Sqiril users get it from https://myshop.com/.well-known/sqiril.json</span></pre>
+          </div>
+          <ul class="mt-4 space-y-2 text-sm text-muted-foreground">
+            <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span>Written only when every test passes, so the file always matches a passing run. In CI, set <code class="font-mono text-[13px]">publish: public</code> on the Action and deploy after it.</span></li>
+            <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span><code class="font-mono text-[13px]">localhost</code> addresses become your live one, and the checks your tests make become "done when" lines.</span></li>
+            <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-primary" /><span>Tests, test values and anything that looks like a password are never published.</span></li>
+          </ul>
+          <a href={u('developer/project-folder/#publish-it-for-sqiril-users')} class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4">What goes in the file <Icon name="arrow" class="size-3.5" /></a>
         </li>
       </ol>
     </div>

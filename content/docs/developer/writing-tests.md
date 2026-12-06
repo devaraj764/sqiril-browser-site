@@ -38,7 +38,7 @@ start: http://localhost:{port}/
 - **Lines starting with `>`** are comments, and `##` headings are ignored. Anything else that is not a numbered step is an error.
 - **At most 60 steps.** Split bigger flows into several tests.
 
-Keep the files in your repo, in a `tests/` folder, and review them in pull requests like code.
+Keep the files in your repo, in `.sqiril/tests/`, and review them in pull requests like code. Steps that several tests share go in a flow (`.sqiril/flows/`), used with `Do flow` ([The project folder]({% link developer/project-folder.md %})).
 
 ## How a step finds its target
 
@@ -60,22 +60,25 @@ The runner is **strict** by default: a healed step is a failure, so you update t
 
 ## Running tests
 
-`sqiril-test.mjs` is the runner: one file, Node 22, no packages. Download it into your project ([Quick start]({% link developer/quick-start.md %}#6-run-it-without-the-agent)). Sqiril must be running in development mode.
+`sqiril-test.mjs` is the runner: one file, Node 22, no packages. Download it into your project ([Quick start]({% link developer/quick-start.md %}#6-run-it-without-the-agent)). When Sqiril is not running in the profile, the runner starts it hidden and closes it at the end.
 
 ```
-node sqiril-test.mjs tests/                     # every .md (and .json) file in the folder
+node sqiril-test.mjs                            # every test in the project's .sqiril/tests
+node sqiril-test.mjs tests/                     # every .md (and .json) file in a folder
 node sqiril-test.mjs tests/checkout.md port=5173
 ```
 
 | Option | What it does |
 |---|---|
-| `--profile=name` | Which running Sqiril to use (the one started with the same `--profile`) |
+| `--profile=name` | Which Sqiril profile to use (default `dev`, the one coding agents use). Started hidden when it is not running |
+| `--keep` | Leave a Sqiril the runner started open at the end |
 | `--slow[=ms]` | Pause before each step (default 500 ms) so you can watch |
 | `--quit` | Close Sqiril when the tests finish. Development mode only, so it is safe in CI |
 | `--lenient` | Let healed steps pass |
+| `--publish[=folder]` | When every test passes, write `<folder>/.well-known/sqiril.json` (default `public`) so Sqiril users' Copilot knows your site ([Publish it for Sqiril users]({% link developer/project-folder.md %}#publish-it-for-sqiril-users)) |
 | `key=value` | Fill `{key}` placeholders |
 
-Exit code: `0` all passed, `1` a test failed, `2` Sqiril is not running.
+Exit code: `0` all passed, `1` a test failed, `2` Sqiril could not be reached or started. The runner finds the program where Sqiril last ran from, else in the usual install folder; set `SQIRIL_BIN` to point it elsewhere.
 
 A failure prints the step, why it failed, a screenshot path, console errors and failed requests. [Reading failures]({% link developer/failures.md %}) explains each part. To run in a pipeline, see [Running in CI]({% link developer/ci.md %}).
 

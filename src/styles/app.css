@@ -23,27 +23,27 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.985 0.004 85);
+  --foreground: oklch(0.16 0.01 270);
   --card: oklch(1 0 0);
-  --muted: oklch(0.965 0.004 270);
-  --muted-foreground: oklch(0.5 0 0);
-  --primary: oklch(0.52 0.22 277);
-  --primary-foreground: oklch(0.962 0.018 272.314);
-  --pink: oklch(0.62 0.2 330);
-  --border: oklch(0.922 0 0);
-  --radius: 0.875rem;
+  --muted: oklch(0.955 0.006 85);
+  --muted-foreground: oklch(0.47 0.01 270);
+  --primary: oklch(0.54 0.24 277);
+  --primary-foreground: oklch(0.985 0.01 275);
+  --pink: oklch(0.64 0.22 335);
+  --border: oklch(0.91 0.006 85);
+  --radius: 1rem;
   color-scheme: light;
 }
 [data-theme=dark] {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.185 0 0);
-  --muted: oklch(0.235 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --primary: oklch(0.62 0.2 277);
-  --pink: oklch(0.68 0.2 330);
-  --border: oklch(1 0 0 / 10%);
+  --background: oklch(0.115 0.008 270);
+  --foreground: oklch(0.975 0.004 270);
+  --card: oklch(0.155 0.01 270);
+  --muted: oklch(0.2 0.012 270);
+  --muted-foreground: oklch(0.68 0.01 270);
+  --primary: oklch(0.66 0.21 277);
+  --pink: oklch(0.72 0.21 335);
+  --border: oklch(1 0 0 / 9%);
   color-scheme: dark;
 }
 
@@ -55,16 +55,25 @@
 }
 
 @utility text-gradient {
-  background: linear-gradient(120deg, var(--primary), var(--pink));
+  background: linear-gradient(120deg, var(--primary) 0%, color-mix(in oklch, var(--primary) 45%, var(--pink)) 50%, var(--pink) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 @utility bg-grid {
-  background-image: linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-image: linear-gradient(to right, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px);
   background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 35%, transparent 100%);
+}
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 12%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+@utility glass-pill {
+  background: color-mix(in oklch, var(--card) 72%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* The app window on the landing page plays its steps one after another, then holds. */
@@ -79,12 +88,21 @@
 @keyframes ring { 0%, 48% { opacity: 0; } 52%, 100% { opacity: 1; } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.step-in { opacity: 0; animation: rise 0.5s ease-out forwards; }
+@keyframes scene-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.step-in { opacity: 0; animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .cursor-move { animation: cursor 3.2s ease-in-out 0.6s both; }
 .ring-in { opacity: 0; animation: ring 3.2s ease-out 0.6s forwards; }
 .shimmer { background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 50%, var(--muted-foreground) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.4s linear infinite; }
 .float { animation: float 6s ease-in-out infinite; }
+.scene-progress { transform-origin: left; animation: scene-progress 6.5s linear infinite; }
+
+/* Scroll-triggered section reveal (progressive: stays visible if JS is disabled or reduced motion is preferred). */
+[data-reveal] { transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+[data-reveal="hidden"] { opacity: 0; transform: translateY(16px); }
+[data-reveal="shown"] { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .step-in, .ring-in { animation: none; opacity: 1; }
-  .cursor-move, .shimmer, .float { animation: none; }
+  .cursor-move, .shimmer, .float, .scene-progress { animation: none; }
+  [data-reveal="hidden"] { opacity: 1; transform: none; }
 }

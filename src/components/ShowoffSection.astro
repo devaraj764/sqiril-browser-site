@@ -1,0 +1,310 @@
+---
+// Interactive "Showoff" section for Sqiril's compounding intelligence:
+// 1. Grows with you (Day 1 -> Week 2 -> Month 3)
+// 2. The Brain (interactive entity & relation inspector)
+// 3. Site Knowledge & Self-Healing Flows (per-site folder, shortcuts, and auto-repair diff)
+import Icon from './Icon.astro';
+
+const stages = [
+  {
+    id: 'day1',
+    label: 'Day 1',
+    sub: 'First time on a site',
+    prompt: 'Open Amazon UK, search for HP 305 ink, check the sellers with free delivery, and fill in my London E2 address.',
+    clicks: '9 clicks · 45s',
+    brainCount: '1 entry (You)',
+    flowCount: '0 saved flows',
+    shortcutCount: '0 shortcuts',
+    knows: ['Just starting out—Sqiril asks where to click and learns as you go.'],
+  },
+  {
+    id: 'week2',
+    label: 'Week 2',
+    sub: 'Knows your people & sites',
+    prompt: 'Reorder the ink I bought in March, cheapest with delivery.',
+    clicks: '3 clicks · 14s',
+    brainCount: '14 entities & relations',
+    flowCount: '6 flows in / menu',
+    shortcutCount: '4 site shortcuts',
+    knows: ['Priya Shah → your manager', 'Home airport → Heathrow', 'amazon.co.uk → reorder-ink flow saved'],
+  },
+  {
+    id: 'month3',
+    label: 'Month 3',
+    sub: 'One-click & self-healing',
+    prompt: '/reorder-ink',
+    clicks: '1 shortcut jump · 4s',
+    brainCount: '48 entities · 19 saved pages',
+    flowCount: '22 self-healing flows',
+    shortcutCount: '15 direct https shortcuts',
+    knows: ['Jumps straight to order-history results URL', 'Auto-patches flows when a site updates its buttons', 'Suggests your résumé & details automatically'],
+  },
+];
+
+const entities = [
+  {
+    id: 'priya',
+    name: 'Priya Shah',
+    role: 'Person',
+    relations: ['your manager', 'works at Studio'],
+    keywords: ['priya@studio.example', 'contract', 'manager'],
+    recent: 'Replied with Contract signed.pdf · 2 days ago',
+  },
+  {
+    id: 'you',
+    name: 'You (Ada)',
+    role: 'First entry',
+    relations: ['lives in London E2', 'home airport: Heathrow'],
+    keywords: ['ada@example.com', 'Resume 2026.pdf', '1 month notice'],
+    recent: 'Profile stored locally on disk',
+  },
+  {
+    id: 'northwind',
+    name: 'Northwind',
+    role: 'Organization',
+    relations: ['applied 12 May', 'Frontend Engineer'],
+    keywords: ['linkedin.com/jobs', 'application', 'interview'],
+    recent: 'Submitted Easy Apply with Resume 2026.pdf',
+  },
+  {
+    id: 'pages',
+    name: 'Saved pages',
+    role: '/save · 19 pages',
+    relations: ['Lease agreement (summary)', 'Q2 Pricing comparison'],
+    keywords: ['two months notice', 'vendor rates', 'invoices'],
+    recent: 'Findable later by what they were about',
+  },
+];
+
+const sites = [
+  {
+    id: 'amazon',
+    domain: 'amazon.co.uk',
+    flows: ['reorder-ink', 'download-invoice', 'track-order'],
+    shortcut: 'https://amazon.co.uk/gp/your-account/order-history?search={item}',
+    oldStep: 'Click "Add to Cart" in "Other sellers"',
+    newStep: 'Click "Add to Basket" in "Other sellers"',
+    note: 'Rated down once after layout change · patched automatically',
+  },
+  {
+    id: 'linkedin',
+    domain: 'linkedin.com',
+    flows: ['easy-apply-resume', 'save-job-to-brain'],
+    shortcut: 'https://linkedin.com/jobs/search/?keywords={role}',
+    oldStep: 'Click "Next" in "Easy Apply"',
+    newStep: 'Click "Continue" in "Apply to role"',
+    note: 'Attaches Resume 2026.pdf from My files (asks first)',
+  },
+  {
+    id: 'sheets',
+    domain: 'docs.google.com',
+    flows: ['append-expense-row', 'read-monthly-totals'],
+    shortcut: 'https://docs.google.com/spreadsheets/d/{sheet_id}/edit',
+    oldStep: 'Click cell A41 and press Down',
+    newStep: 'Read last row via canvas tools, click next empty cell',
+    note: 'Uses real key presses & cell reading for canvas grids',
+  },
+];
+---
+<section id="intelligence" data-reveal class="relative scroll-mt-20 overflow-hidden border-y border-border/70 bg-muted/20">
+  <div class="pointer-events-none absolute left-1/2 top-0 -z-10 h-[28rem] w-[60rem] -translate-x-1/2 rounded-full bg-gradient-to-b from-primary/15 via-pink/10 to-transparent blur-[120px]"></div>
+
+  <div class="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-xs font-semibold uppercase tracking-widest text-primary">Compounding intelligence</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">An assistant that <span class="font-serif font-normal italic text-gradient">grows with you</span></h2>
+      <p class="mt-4 text-lg text-muted-foreground">The longer you use Sqiril, the less you explain. Every finished task teaches the Brain who matters, saves site flows in <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">/</code>, and learns direct shortcuts—all stored locally on your computer.</p>
+    </div>
+
+    <!-- 1. Grows with you: Day 1 -> Week 2 -> Month 3 -->
+    <div data-growth-root class="mt-14 overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-xl shadow-primary/[0.04]">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 bg-muted/35 px-6 py-4">
+        <div class="flex items-center gap-2.5 text-sm font-semibold">
+          <span class="grid size-7 place-items-center rounded-lg bg-primary/15 text-primary"><Icon name="zap" class="size-4" /></span>
+          <span>Watch how your prompts shrink over time</span>
+        </div>
+        <div role="tablist" aria-label="Time with Sqiril" class="flex gap-1 rounded-xl border border-border/70 bg-background/80 p-1">
+          {stages.map((st, idx) => (
+            <button type="button" role="tab" data-growth-tab={st.id} aria-selected={idx === 2 ? 'true' : 'false'} class="growth-tab rounded-lg px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground">
+              {st.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        {stages.map((st, idx) => (
+          <div data-growth-panel={st.id} hidden={idx !== 2} class="grid items-center gap-6 lg:grid-cols-[1.2fr_1fr]">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs text-muted-foreground">
+                <span class="font-medium uppercase tracking-wider text-primary">{st.label} · {st.sub}</span>
+                <span class="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-mono text-[11px] text-foreground">{st.clicks}</span>
+              </div>
+              <div class="rounded-2xl border border-primary/30 bg-primary/[0.06] p-4">
+                <div class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">What you type</div>
+                <p class="mt-1.5 font-mono text-sm leading-relaxed text-foreground sm:text-base">{st.prompt}</p>
+              </div>
+              <ul class="space-y-2 text-sm">
+                {st.knows.map((k) => (
+                  <li class="flex items-center gap-2.5 text-muted-foreground">
+                    <span class="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-500"><Icon name="check" class="size-3" /></span>
+                    <span>{k}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="grid gap-3 rounded-2xl border border-border/70 bg-muted/35 p-4 sm:grid-cols-3 lg:grid-cols-1">
+              <div class="rounded-xl border border-border/80 bg-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-muted-foreground">The Brain</div>
+                <div class="mt-1 text-sm font-semibold">{st.brainCount}</div>
+              </div>
+              <div class="rounded-xl border border-border/80 bg-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-muted-foreground">Site Flows</div>
+                <div class="mt-1 text-sm font-semibold">{st.flowCount}</div>
+              </div>
+              <div class="rounded-xl border border-border/80 bg-card p-3.5">
+                <div class="text-[11px] uppercase tracking-wider text-muted-foreground">Direct Shortcuts</div>
+                <div class="mt-1 text-sm font-semibold">{st.shortcutCount}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- 2. Two interactive deep-dives: The Brain + Site Knowledge & Self-Healing Flows -->
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <!-- Interactive Brain Inspector -->
+      <div data-brain-root class="flex flex-col rounded-[2rem] border border-border/80 bg-card p-6 shadow-sm sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary"><Icon name="users" class="size-3.5" /> /brain</span>
+            <h3 class="mt-3 text-2xl font-semibold tracking-tight">The Brain</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">Learns from your own messages—never from every page you read. Export, rename, or delete any entry.</p>
+          </div>
+          <span class="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">On your disk</span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-1.5" role="tablist" aria-label="Brain entries">
+          {entities.map((e, idx) => (
+            <button type="button" role="tab" data-brain-tab={e.id} aria-selected={idx === 0 ? 'true' : 'false'} class="brain-tab inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:text-foreground">
+              <span class="size-1.5 rounded-full bg-primary"></span>
+              {e.name}
+            </button>
+          ))}
+        </div>
+
+        <div class="mt-4 flex-1 rounded-2xl border border-border/70 bg-muted/30 p-4">
+          {entities.map((e, idx) => (
+            <div data-brain-panel={e.id} hidden={idx !== 0} class="space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold">{e.name}</span>
+                <span class="rounded-md bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground ring-1 ring-border/70">{e.role}</span>
+              </div>
+              <div>
+                <div class="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Relations</div>
+                <div class="flex flex-wrap gap-1.5">
+                  {e.relations.map((r) => <span class="rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1 font-medium text-primary">{r}</span>)}
+                </div>
+              </div>
+              <div>
+                <div class="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Keywords</div>
+                <div class="flex flex-wrap gap-1.5">
+                  {e.keywords.map((k) => <span class="rounded-lg border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{k}</span>)}
+                </div>
+              </div>
+              <div class="border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+                <span class="font-medium text-foreground">Latest:</span> {e.recent}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <span>Learn from chats: <strong class="text-foreground">On</strong> (toggleable)</span>
+          <span>Export / Import JSON</span>
+        </div>
+      </div>
+
+      <!-- Interactive Site Knowledge & Self-Healing Flows -->
+      <div data-site-root class="flex flex-col rounded-[2rem] border border-border/80 bg-card p-6 shadow-sm sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-pink/10 px-2.5 py-1 text-[11px] font-semibold text-pink"><Icon name="globe" class="size-3.5" /> Site knowledge</span>
+            <h3 class="mt-3 text-2xl font-semibold tracking-tight">Flows that repair themselves</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">Each site gets a folder with its guide, saved <code class="rounded bg-muted px-1 font-mono text-xs">/</code> flows, and up to 20 direct shortcuts.</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-1.5" role="tablist" aria-label="Known sites">
+          {sites.map((s, idx) => (
+            <button type="button" role="tab" data-site-tab={s.id} aria-selected={idx === 0 ? 'true' : 'false'} class="site-tab inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1.5 font-mono text-xs font-medium text-muted-foreground transition hover:text-foreground">
+              {s.domain}
+            </button>
+          ))}
+        </div>
+
+        <div class="mt-4 flex-1 rounded-2xl border border-border/70 bg-muted/30 p-4">
+          {sites.map((s, idx) => (
+            <div data-site-panel={s.id} hidden={idx !== 0} class="space-y-3 text-xs">
+              <div>
+                <div class="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Saved flows in / menu</div>
+                <div class="flex flex-wrap gap-1.5">
+                  {s.flows.map((f, fIdx) => (
+                    <span class:list={['inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono', fIdx === 0 ? 'border-primary/35 bg-primary/10 font-medium text-primary' : 'border-border bg-card text-muted-foreground']}>
+                      <Icon name="zap" class="size-3" />/{f}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div class="mb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Direct https shortcut</div>
+                <code class="block truncate rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-[11px] text-foreground/85">{s.shortcut}</code>
+              </div>
+              <div class="rounded-xl border border-border/80 bg-card p-3">
+                <div class="mb-1.5 flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-foreground">Self-healing flow</span>
+                  <span class="text-emerald-500 font-medium">Auto-patched</span>
+                </div>
+                <div class="space-y-1 font-mono text-[11px]">
+                  <div class="flex items-center gap-2 text-red-400 line-through opacity-80"><span>✗</span><span>{s.oldStep}</span></div>
+                  <div class="flex items-center gap-2 text-emerald-500"><span>✓</span><span>{s.newStep}</span></div>
+                </div>
+                <p class="mt-2 text-[11px] text-muted-foreground">{s.note}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .growth-tab[aria-selected='true'],
+  .brain-tab[aria-selected='true'],
+  .site-tab[aria-selected='true'] {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+</style>
+<script>
+  const bindTabs = (rootSel: string, tabAttr: string, panelAttr: string) => {
+    const root = document.querySelector<HTMLElement>(rootSel);
+    if (!root) return;
+    const tabs = [...root.querySelectorAll<HTMLElement>(`[${tabAttr}]`)];
+    const panels = [...root.querySelectorAll<HTMLElement>(`[${panelAttr}]`)];
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.getAttribute(tabAttr);
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.getAttribute(tabAttr) === id)));
+        panels.forEach((p) => { p.hidden = p.getAttribute(panelAttr) !== id; });
+      });
+    });
+  };
+  bindTabs('[data-growth-root]', 'data-growth-tab', 'data-growth-panel');
+  bindTabs('[data-brain-root]', 'data-brain-tab', 'data-brain-panel');
+  bindTabs('[data-site-root]', 'data-site-tab', 'data-site-panel');
+</script>

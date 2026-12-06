@@ -6,23 +6,26 @@ import Icon from './Icon.astro';
 interface Props { platform: { id: string; name: string; needs: string; files: { label: string; detail: string; href: string }[]; steps: string[] }; steps?: boolean; }
 const { platform: p, steps = false } = Astro.props;
 ---
-<article data-os-card={p.id} class="group relative flex flex-col rounded-2xl border border-border bg-card p-6 text-left shadow-sm transition data-[current]:border-primary/60 data-[current]:shadow-xl data-[current]:shadow-primary/10 data-[current]:ring-4 data-[current]:ring-primary/10">
-  <span class="absolute -top-3 right-5 hidden rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium text-primary-foreground shadow group-data-[current]:block">Your system</span>
-  <div class="flex items-center gap-3">
-    <span class="grid size-12 place-items-center rounded-xl bg-muted"><Icon name={p.id} class="size-7" /></span>
+<article data-os-card={p.id} class="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-border/80 hover:shadow-lg data-[current]:border-primary/60 data-[current]:shadow-xl data-[current]:shadow-primary/10 data-[current]:ring-4 data-[current]:ring-primary/10">
+  <div class="pointer-events-none absolute inset-x-0 top-0 hidden h-24 bg-gradient-to-b from-primary/10 to-transparent group-data-[current]:block"></div>
+  <span class="relative ml-auto mb-2 hidden rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-medium text-primary-foreground shadow-sm group-data-[current]:inline-flex items-center gap-1.5">
+    <span class="size-1.5 rounded-full bg-primary-foreground/80"></span>Your system
+  </span>
+  <div class="relative flex items-center gap-3.5">
+    <span class="grid size-12 shrink-0 place-items-center rounded-xl border border-border/60 bg-muted/70 transition-colors group-data-[current]:border-primary/30 group-data-[current]:bg-primary/10 group-data-[current]:text-primary"><Icon name={p.id} class="size-6" /></span>
     <div>
-      <h3 class="text-lg font-semibold">{p.name}</h3>
+      <h3 class="text-lg font-semibold tracking-tight">{p.name}</h3>
       <p class="text-sm text-muted-foreground">{p.needs}</p>
     </div>
   </div>
-  <div class="mt-6 space-y-2.5">
+  <div class="relative mt-6 space-y-2.5">
     {p.files.map((f, i) => (
-      <a href={f.href} class:list={['flex items-center justify-between rounded-xl px-4 py-3 transition', i === 0 ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:brightness-110' : 'border border-border hover:bg-muted']}>
+      <a href={f.href} class:list={['flex items-center justify-between rounded-xl px-4 py-3 transition-all duration-150 active:scale-[0.99]', i === 0 ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25 ring-1 ring-inset ring-white/15 hover:brightness-110' : 'border border-border bg-background/50 hover:border-foreground/20 hover:bg-muted']}>
         <span>
-          <span class="block font-medium">{f.label}</span>
-          <span class:list={['block text-xs', i === 0 ? 'text-primary-foreground/75' : 'text-muted-foreground']}>{f.detail}</span>
+          <span class="block text-sm font-medium">{f.label}</span>
+          <span class:list={['block text-xs', i === 0 ? 'text-primary-foreground/80' : 'text-muted-foreground']}>{f.detail}</span>
         </span>
-        <Icon name="download" class="size-[18px]" />
+        <Icon name="download" class="size-[18px] shrink-0" />
       </a>
     ))}
   </div>

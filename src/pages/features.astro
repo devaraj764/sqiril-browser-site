@@ -39,6 +39,7 @@ const groups: Group[] = [
       { t: 'Site knowledge', d: 'For each website Sqiril keeps a folder with a guide to how the site works, the tasks it has done there, shortcuts, and any tests saved for it. Open a site in Settings › Site knowledge to read and edit the guide and flows, forget a single tip, or delete everything it knows about the site. An edit that would break the site is refused and the old file is kept.' },
       { t: 'Flows: tasks it has seen work', d: 'Do a job on a site, then ask for the same kind of job again. Sqiril checks the finished run, asks the AI whether it is worth saving, runs the result through a checklist, and saves it as a flow with the steps written out. From then on it appears in the / menu for that site and the Copilot reads it before starting.', use: 'Type / on the site and pick the flow.' },
       { t: 'Flows that repair themselves', d: 'Sites change. If a run that used a flow went badly, rate it down in the chat. Sqiril marks that flow as not working, works out which step failed, and tries to patch it for the next run. You can also edit or delete the steps yourself.' },
+      { t: 'Knowledge websites publish', d: 'A website can publish a guide and flows for its own pages, built from the tests its developers run. When the Copilot works on that site, Sqiril reads them (at most once a day, without your cookies) and uses them before what it learned itself, marked as coming from the site, with the date its tests last passed. A site\'s file only counts for that site, and it never decides for you: the Copilot still asks before anything is bought or sent.', use: 'Settings › Site knowledge › Published by websites. Switch it off for one site or for all.' },
       { t: 'Shortcuts', d: 'Address templates learned from pages a successful run visited, such as a results page, so next time it can open the page directly instead of clicking through. Always an https address on the same site, at most 20 per site.' },
       { t: 'You control it', d: 'Learn from chats is on by default and can be switched off, which stops updates to the Brain, tips and flows. Export the Brain to a file and import it on another computer or profile. Deleting something is permanent.' },
     ],
@@ -64,7 +65,7 @@ const groups: Group[] = [
   {
     id: 'testing', icon: 'code', title: 'Test your web app', lead: 'For web developers: a coding agent writes the test once, then it runs with no AI.',
     items: [
-      { t: 'Development mode', d: 'Start Sqiril with --dev and an amber badge appears. The Copilot panel stays closed, an MCP server starts on a fixed local port, and a coding agent gets only browser and test tools. Memory, saved pages, schedules and terminal commands are refused. --headless runs it with no window, for CI.', use: 'Settings registers Sqiril with Claude Code, Codex, Antigravity or OpenCode in one click.' },
+      { t: 'Development mode', d: 'Your coding agent starts Sqiril itself, hidden, in its own dev profile (or start it with --dev, and an amber badge appears). The Copilot panel stays closed, an MCP server starts on a fixed local port, and a coding agent gets only browser and test tools. Memory, saved pages, schedules and terminal commands are refused. --headless runs it with no window, for CI.', use: 'sqiril --connect, or Settings, registers Sqiril with Claude Code, Codex, Antigravity or OpenCode in one go.' },
       { t: 'Your agent writes the test', d: 'Ask your coding agent to test a behaviour. It browses your app in Sqiril while you watch, turns what it did into numbered steps, adds checks, runs the test and saves it as a markdown file in your repo.', use: '"Go through checkout as a new visitor and write a test for it."' },
       { t: 'Plain-text tests in your repo', d: 'A test is a markdown file: a title, a start address and numbered sentences such as Click button "Place order" and Expect the text "Thank you!". It is a strict format, not free English, so a line that is not understood is an error that names the line. Files go into code review like any other change.' },
       { t: 'Runs with no AI', d: 'The saved test replays in a window or headless, in seconds, with the same result every run and no cost. One file, sqiril-test.mjs, needs only Node 22. Exit code 0 means all passed, 1 a test failed, 2 Sqiril is not running.' },
@@ -72,6 +73,8 @@ const groups: Group[] = [
       { t: 'Real input', d: 'Clicks, hover and key presses are real browser events, with a script fallback in hidden windows. Use a visible window, or a virtual screen on Linux, for tests that depend on real hover or typing.' },
       { t: 'Failures that explain themselves', d: 'A failed step names what covered its target, lists the candidates, and shows the open dialog or the page text. Failed runs print a screenshot path you can keep as a CI artifact.' },
       { t: 'No guessing', d: 'If a label was reworded, Sqiril can heal the step and tell you. In strict mode a healed step is a failure, so you fix it on purpose.' },
+      { t: 'Flows shared by tests and the Copilot', d: 'Steps several tests repeat, such as logging in or checking out, go into a flow in your repo\'s .sqiril folder, with {inputs} for the values that change. A test uses it with Do flow "checkout" with product "Tea Pot". Your agent can turn the steps of an existing test into a flow, and the same flows teach the Copilot how your site works.', use: '"Turn the checkout steps of this test into a flow."' },
+      { t: 'Publish what your tests know', d: 'When every test passes, the runner writes your guide and flows to /.well-known/sqiril.json on your site, with development addresses moved to your live one and "done when" checks taken from your tests. Deploy as usual, and every Sqiril user\'s Copilot knows how to use your site. Tests, test values and anything that looks like a password are never published.', use: 'node sqiril-test.mjs --publish=public', more: 'developer/project-folder/#publish-it-for-sqiril-users' },
       { t: 'CI and environments', d: 'Run the same files in GitHub Actions or GitLab on Linux, macOS and Windows. Put a placeholder in the start address and pass the host on the command line, so one test covers local, staging and production.' },
     ],
   },
@@ -80,9 +83,10 @@ const groups: Group[] = [
 <Site title="Features: Sqiril Browser" description="Every Sqiril Browser feature explained: the Copilot that works on websites, the Brain and site knowledge, the browser itself, and testing your own web app.">
   <section class="relative overflow-hidden border-b border-border/60">
     <div class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
+    <div class="pointer-events-none absolute left-1/2 top-[-14rem] -z-10 h-[30rem] w-[52rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/20 via-pink/12 to-transparent blur-[120px]"></div>
     <div class="mx-auto max-w-6xl px-5 pb-14 pt-16 sm:pt-20">
       <p class="text-sm font-medium text-primary">Features</p>
-      <h1 class="mt-2 max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl">Everything Sqiril can do</h1>
+      <h1 class="mt-2 max-w-3xl text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Everything Sqiril <span class="font-serif font-normal italic text-gradient">can do</span></h1>
       <p class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Four parts: the Copilot that works on websites, the memory that makes it quicker each time, a complete everyday browser, and testing for the web apps you build. Each feature says what it does and how to use it.</p>
     </div>
   </section>
@@ -90,25 +94,26 @@ const groups: Group[] = [
   <div class="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[220px_1fr]">
     <nav class="hidden lg:block" aria-label="On this page">
       <ul class="sticky top-24 space-y-1 text-sm">
-        {groups.map((g) => <li><a href={`#${g.id}`} class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"><Icon name={g.icon} class="size-4" />{g.title.split(':')[0]}</a></li>)}
+        {groups.map((g) => <li><a href={`#${g.id}`} class="flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"><Icon name={g.icon} class="size-4 text-primary/80" />{g.title.split(':')[0]}</a></li>)}
       </ul>
     </nav>
 
     <div class="space-y-20">
       {groups.map((g) => (
-        <section id={g.id} class="scroll-mt-24">
+        <section id={g.id} data-reveal class="scroll-mt-24">
           <div class="flex items-center gap-3">
-            <span class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon name={g.icon} class="size-5" /></span>
+            <span class="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary shadow-xs"><Icon name={g.icon} class="size-5" /></span>
             <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{g.title}</h2>
           </div>
           <p class="mt-3 text-muted-foreground">{g.lead}</p>
-          <div class="mt-8 divide-y divide-border/70 rounded-2xl border border-border bg-card shadow-sm">
+          <div class="mt-8 divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
             {g.items.map((it) => (
-              <div class="grid gap-2 p-5 sm:grid-cols-[210px_1fr] sm:gap-8 sm:p-6">
-                <h3 class="font-semibold">{it.t}</h3>
+              <div class="grid gap-2 p-5 transition-colors hover:bg-muted/20 sm:grid-cols-[210px_1fr] sm:gap-8 sm:p-6">
+                <h3 class="font-semibold tracking-tight">{it.t}</h3>
                 <div>
                   <p class="leading-relaxed text-muted-foreground">{it.d}</p>
-                  {it.use && <p class="mt-2.5 text-sm"><span class="font-medium">Try:</span> <span class="text-muted-foreground">{it.use}</span></p>}
+                  {it.use && <p class="mt-3 inline-flex flex-wrap items-baseline gap-1.5 rounded-lg border border-border/60 bg-muted/50 px-3 py-1.5 text-xs"><span class="font-semibold text-primary">Try</span> <span class="text-muted-foreground">{it.use}</span></p>}
+                  {it.more && <a href={u(it.more)} class="mt-3 ml-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline underline-offset-4">How it works <Icon name="arrow" class="size-3" /></a>}
                 </div>
               </div>
             ))}
@@ -116,13 +121,16 @@ const groups: Group[] = [
         </section>
       ))}
 
-      <section class="rounded-2xl border border-border bg-muted/40 p-6 sm:p-8">
-        <h2 class="text-xl font-semibold tracking-tight">Ready to try it?</h2>
-        <p class="mt-2 text-muted-foreground">Download Sqiril, or read the step-by-step guides.</p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a href={u('download/')} class="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 transition hover:brightness-110"><Icon name="download" class="size-4" /> Download</a>
-          <a href={u('user/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition hover:bg-muted">User guide</a>
-          <a href={u('test-your-app/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium transition hover:bg-muted">Test your app</a>
+      <section data-reveal class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_0%_0%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent)]"></div>
+        <div class="relative">
+          <h2 class="text-xl font-semibold tracking-tight">Ready to try it?</h2>
+          <p class="mt-2 text-muted-foreground">Download Sqiril, or read the step-by-step guides.</p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href={u('download/')} class="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md shadow-primary/25 ring-1 ring-inset ring-white/20 transition-all hover:-translate-y-0.5 hover:brightness-110"><Icon name="download" class="size-4" /> Download</a>
+            <a href={u('user/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background/80 px-4 text-sm font-medium transition hover:bg-muted">User guide</a>
+            <a href={u('test-your-app/')} class="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background/80 px-4 text-sm font-medium transition hover:bg-muted">Test your app</a>
+          </div>
         </div>
       </section>
     </div>
